@@ -204,6 +204,10 @@
 .story-scene-blackout.is-fading {
     opacity: 0;
 }
+.story-scene-blackout.story-player-exit-blackout {
+    position: fixed;
+    z-index: 2147483002;
+}
 @keyframes storyPanelEnter {
     from {
         opacity: 0;

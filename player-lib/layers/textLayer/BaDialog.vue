@@ -67,6 +67,7 @@
         >
           To Be Continued...
         </div>
+        <div ref="toBeContinuedBlack" class="to-be-continued-black" />
       </div>
       <div
         class="image-video-container absolute-container"
@@ -86,7 +87,12 @@
             style="width: 100%; height: 100%; object-fit: cover"
             autoplay
             playsinline
-            preload="auto"
+            webkit-playsinline
+            x5-playsinline
+            x5-video-player-type="h5"
+            disablepictureinpicture
+            disableremoteplayback
+            preload="metadata"
             :loop="false"
             v-if="popupSrc.video"
             @ended="onPopupVideoEnd"
@@ -256,6 +262,7 @@ const TextDialog = ref<HTMLElement>() as Ref<HTMLElement>; // 文本框长度, �
 const toBeContinuedBg0 = ref<HTMLElement>(); // to be continued的背景
 const toBeContinuedBg1 = ref<HTMLElement>(); // to be continued的背景
 const toBeContinuedText = ref<HTMLElement>(); // to be continued的字
+const toBeContinuedBlack = ref<HTMLElement>(); // continued结束时保持黑屏的遮罩
 const titleEL = ref<HTMLElement>(); // 大标题的el
 const placeEL = ref<HTMLElement>(); // place的el
 const placeTranslatorEL = ref<HTMLElement>(); // 译者的el
@@ -314,6 +321,7 @@ const showDialog = ref<boolean>(false);
 const showLoading = ref<boolean>(false);
 // 显示to be continued
 const showToBeContinue = ref<boolean>(false);
+const continuedBlackoutActive = ref<boolean>(false);
 // 显示next episode
 const showNextEpisode = ref<boolean>(false);
 const popupSrc = reactive({
@@ -324,12 +332,22 @@ const popupSrc = reactive({
 });
 const loadingImageSrc = ref<string>("");
 let showNextEpisodeLock = false;
+let showToBeContinueLock = false;
+let toBeContinueTimeline: gsap.core.Timeline | undefined;
+let nextEpisodeTimeline: gsap.core.Timeline | undefined;
+let nextEpisodeTitleTimeline: gsap.core.Timeline | undefined;
+let nextEpisodeTransitionActive = false;
+function setNextEpisodeTransitionActive(active: boolean) {
+  if (nextEpisodeTransitionActive === active) return;
+  nextEpisodeTransitionActive = active;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("ba-story-player-visual-transition", { detail: { active } }));
+  }
+}
 // 打印完成
 const typingComplete = ref<boolean>(false);
 function endPlay() {
-  if (showNextEpisodeLock) {
-    return;
-  }
+  if (showNextEpisodeLock) return;
   eventBus.emit("next");
 }
 /**
@@ -538,133 +556,138 @@ function handleReplayStory() {
 }
 
 /**
- * 处理 to be continued 效果
+ * 处理 to be continued 效果。
+ * 结束时不要移除遮罩，而是将其渐变为纯黑并保持覆盖；下一话背景加载完成后，
+ * 由 nextEpisode 的黑色幕布无缝接管，再从画面中心向上下打开。
  */
 function handleToBeContinued() {
+  if (showToBeContinueLock) return;
+  showToBeContinueLock = true;
   hideMenu();
+  continuedBlackoutActive.value = false;
   showToBeContinue.value = true;
   nextTick(() => {
-    const _toBeContinuedText = toBeContinuedText.value as HTMLElement;
-    const _toBeContinuedBg0 = toBeContinuedBg0.value as HTMLElement;
-    const _toBeContinuedBg1 = toBeContinuedBg1.value as HTMLElement;
-    const style = getComputedStyle(_toBeContinuedText);
-    const w = Number(style.width.replace("px", ""));
-    _toBeContinuedText.style.right = `${-w - 10}px`;
-    _toBeContinuedText.style.opacity = "1";
-    const timeline = gsap.timeline();
-    timeline
-      .to(_toBeContinuedBg0, {
-        opacity: 1,
-        duration: 0.3,
-      })
-      .to(
-        _toBeContinuedBg1,
-        {
-          opacity: 1,
-          duration: 0.4,
-        },
-        "-=0.15"
-      )
-      .to(
-        _toBeContinuedText,
-        {
-          right: 20,
-          duration: 0.3,
-        },
-        "<"
-      )
-      .to(
-        _toBeContinuedText,
-        {
-          opacity: 0,
-          duration: 0.6,
-        },
-        "+=1.2"
-      )
-      .then(() => eventBus.emit("toBeContinueDone"))
-      .then(() => {
-        eventBus.emit("toBeContinueDone");
-      });
+    const text = toBeContinuedText.value;
+    const bg0 = toBeContinuedBg0.value;
+    const bg1 = toBeContinuedBg1.value;
+    const black = toBeContinuedBlack.value;
+    const finish = () => {
+      toBeContinueTimeline = undefined;
+      continuedBlackoutActive.value = true;
+      // 保留 showToBeContinue 和纯黑遮罩，直到 #nextepisode 的黑幕接管。
+      eventBus.emit("toBeContinueDone");
+    };
+    if (!text || !bg0 || !bg1 || !black) {
+      toBeContinueTimeline = undefined;
+      showToBeContinue.value = false;
+      continuedBlackoutActive.value = false;
+      showToBeContinueLock = false;
+      eventBus.emit("toBeContinueDone");
+      return;
+    }
+    const width = text.getBoundingClientRect().width || text.offsetWidth || 0;
+    gsap.set([bg0, bg1], { opacity: 0 });
+    gsap.set(text, { right: `${-width - 10}px`, opacity: 1 });
+    gsap.set(black, { opacity: 0 });
+    toBeContinueTimeline?.kill();
+    toBeContinueTimeline = gsap.timeline({ onComplete: finish });
+    toBeContinueTimeline
+      .to(bg0, { opacity: 1, duration: 0.3 })
+      .to(bg1, { opacity: 1, duration: 0.4 }, "-=0.15")
+      .to(text, { right: 20, duration: 0.3 }, "<")
+      .to(text, { opacity: 0, duration: 0.55 }, "+=1.2")
+      .to(black, { opacity: 1, duration: 0.85, ease: "power1.inOut" }, "<");
   });
 }
 
 /**
- * 显示下一章标题
+ * 显示下一章标题。
+ * 如果前面有 #continued，先让下一话的黑色幕布在上层完整覆盖画面，
+ * 再移除 continued 遮罩，最后只执行从中心向上下打开，避免新背景闪现。
  */
-function handleNextEpisode(e: ShowTitleOption) {
+async function handleNextEpisode(e: ShowTitleOption) {
+  if (showNextEpisodeLock) return;
   showNextEpisodeLock = true;
+  setNextEpisodeTransitionActive(true);
+  const hasContinuedBlackout = continuedBlackoutActive.value && showToBeContinue.value;
   showNextEpisode.value = true;
   hideMenu();
-  nextTick(() => {
-    const container = nextEpisodeContainer.value as HTMLElement;
-    const topChild = container.children[0];
-    const bottomChild = container.children[1];
-    let flag = false;
-    const timeline = gsap.timeline();
-    timeline
-      .to(topChild, {
-        translateY: 0,
-        duration: 0.5,
-        ease: "power4.out",
-      })
-      .to(
-        bottomChild,
-        {
-          translateY: 0,
-          duration: 0.5,
-          ease: "power4.out",
-          onComplete() {
-            showToBeContinue.value = false;
-          },
-        },
-        "<"
-      )
-      .to(topChild, {
-        translateY: "-100%",
-        duration: 0.5,
-        ease: "power4.in",
-      })
-      .to(
-        bottomChild,
-        {
-          translateY: "100%",
-          duration: 0.5,
-          ease: "power4.in",
-          onUpdate() {
-            if (flag) {
-              return;
-            }
-            const matrix = getComputedStyle(bottomChild).transform;
-            if (
-              Number(
-                matrix.substring(matrix.lastIndexOf(",") + 2).replace(")", "")
-              ) > 100
-            ) {
-              subTitleContent.value = e.subtitle || "";
-              proxyShowCoverTitle(titleEL, titleText, e.title, el => {
-                const tl = gsap.timeline();
-                tl.fromTo(
-                  el,
-                  {
-                    scaleY: 0.8,
-                  },
-                  {
-                    scaleY: 1,
-                    duration: 0.2,
-                  }
-                );
-              });
-              flag = true;
-            }
-          },
-        },
-        "<"
-      )
-      .then(() => {
-        eventBus.emit("nextEpisodeDone");
+  titleText.value = Array.isArray(e.title) ? e.title : [];
+  subTitleContent.value = e.subtitle || "";
+  titleTranslatorContent.value = e.translator ? buildTranslatorInfo(e.translator) : "";
+  try {
+    await nextTick();
+    const container = nextEpisodeContainer.value;
+    const topChild = container?.children[0] as HTMLElement | undefined;
+    const bottomChild = container?.children[1] as HTMLElement | undefined;
+    if (topChild && bottomChild) {
+      if (hasContinuedBlackout) {
+        // 先在 continued 黑幕仍覆盖画面时，把下一话的上下幕布设置到完全闭合位置。
+        gsap.set([topChild, bottomChild], { translateY: 0 });
+        showToBeContinue.value = false;
+        continuedBlackoutActive.value = false;
+        showToBeContinueLock = false;
+        await nextTick();
+        await new Promise<void>(resolve => {
+          nextEpisodeTimeline?.kill();
+          nextEpisodeTimeline = gsap.timeline({ onComplete: resolve })
+            .to(topChild, { translateY: "-100%", duration: 0.5, ease: "power4.in" })
+            .to(bottomChild, { translateY: "100%", duration: 0.5, ease: "power4.in" }, "<");
+        });
+      } else {
+        await new Promise<void>(resolve => {
+          nextEpisodeTimeline?.kill();
+          nextEpisodeTimeline = gsap.timeline({ onComplete: resolve })
+            .to(topChild, { translateY: 0, duration: 0.5, ease: "power4.out" })
+            .to(bottomChild, { translateY: 0, duration: 0.5, ease: "power4.out" }, "<")
+            .to(topChild, { translateY: "-100%", duration: 0.5, ease: "power4.in" })
+            .to(bottomChild, { translateY: "100%", duration: 0.5, ease: "power4.in" }, "<");
+        });
+      }
+    } else if (hasContinuedBlackout) {
+      // 异常情况下也不能露出提前加载的新背景。
+      showToBeContinue.value = false;
+      continuedBlackoutActive.value = false;
+      showToBeContinueLock = false;
+    }
+    await nextTick();
+    const titleElement = titleEL.value;
+    if (titleElement && titleText.value.length > 0) {
+      gsap.set(titleElement, { opacity: 0 });
+      await new Promise<void>(resolve => {
+        nextEpisodeTitleTimeline?.kill();
+        nextEpisodeTitleTimeline = gsap.timeline({ onComplete: resolve })
+          .to(titleElement, { opacity: 1, duration: 0.75 })
+          .to(titleElement, { opacity: 0, duration: 0.75 }, "+=1.5");
       });
-  });
+    } else {
+      console.warn("下一话标题栏未挂载或标题为空", e);
+    }
+  } catch (error) {
+    console.error("下一话标题显示失败", error);
+  } finally {
+    // 先强制将标题栏置为完全透明，再移除 DOM；只有 Vue 完成卸载后才通知剧情引擎继续。
+    nextEpisodeTimeline?.kill();
+    nextEpisodeTitleTimeline?.kill();
+    nextEpisodeTimeline = undefined;
+    nextEpisodeTitleTimeline = undefined;
+    if (titleEL.value) gsap.set(titleEL.value, { opacity: 0 });
+    titleText.value = [];
+    subTitleContent.value = "";
+    titleTranslatorContent.value = "";
+    showNextEpisode.value = false;
+    continuedBlackoutActive.value = false;
+    if (showToBeContinue.value) {
+      showToBeContinue.value = false;
+      showToBeContinueLock = false;
+    }
+    await nextTick();
+    showNextEpisodeLock = false;
+    setNextEpisodeTransitionActive(false);
+    eventBus.emit("nextEpisodeDone");
+  }
 }
+
 function handlePopupImage(url: string) {
   popupSrc.image = url;
 }
@@ -893,7 +916,17 @@ onMounted(() => {
   eventBus.on("replayStory", handleReplayStory);
 });
 onUnmounted(() => {
+  setNextEpisodeTransitionActive(false);
   endingTimeline?.kill();
+  toBeContinueTimeline?.kill();
+  nextEpisodeTimeline?.kill();
+  nextEpisodeTitleTimeline?.kill();
+  toBeContinueTimeline = undefined;
+  nextEpisodeTimeline = undefined;
+  nextEpisodeTitleTimeline = undefined;
+  showToBeContinueLock = false;
+  showNextEpisodeLock = false;
+  continuedBlackoutActive.value = false;
   eventBus.off("showEnding", handleShowEnding);
   eventBus.off("option", doPreventInteract);
   eventBus.off("select", exitPreventInteract);
@@ -1335,11 +1368,20 @@ $text-outline: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
 
   .to-be-continued {
     position: absolute;
+    z-index: 2;
     right: -150px;
     bottom: 20px;
     opacity: 0;
     color: white;
     text-shadow: $text-outline;
+  }
+
+  .to-be-continued-black {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: #000;
+    opacity: 0;
   }
 }
 

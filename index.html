@@ -4,8 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#b8dce7" />
+    <meta name="description" content="蔚蓝档案剧情阅读与回顾站。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="蔚蓝档案剧情站" />
+    <meta property="og:description" content="蔚蓝档案剧情阅读与回顾站。" />
+    <meta name="twitter:card" content="summary" />
     <title>蔚蓝档案剧情站</title>
-    <script src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+    <script>
+      if (/BiliApp|哔哩哔哩|bilibili/i.test(navigator.userAgent || "")) {
+        document.write('<script src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"><\/script>');
+      }
+    </script>
     <link rel="icon" href="/favicon.ico" />
   </head>
   <body>

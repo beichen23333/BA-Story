@@ -57,13 +57,13 @@ const StoryRawUnitParserUnit: IStoryRawUnitParserUnit = {
       unit.type = "place";
       unit.textAbout.titleInfo = {
         title: [],
-        subtitle: utils.generateText(rawUnit)[0].content,
+        subtitle: utils.generateText(rawUnit)[0]?.content || "",
       };
       return unit;
     },
   },
   nextEpisode: {
-    reg: /#nextepisode;([^;\n]+);([^;\n]+);?/i,
+    reg: /#nextepisode;([^;\n]+);?([^;\n]+)?;?/i,
     fn(match: RegExpExecArray, unit: StoryUnit, rawUnit: StoryRawUnit) {
       unit.type = "nextEpisode";
       unit.textAbout.titleInfo = utils.generateTitleInfo(

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { getFinalStoryVolume, getMainStoryVolumes } from "../stories/MainStories.js";
-import { MAIN_STORY_UI_TEXTS } from "../../shared/texts/maintexts.js";
+import { MAIN_STORY_UI_TEXTS } from "../../shared/texts/mainstorytexts.js";
 import { MAIN_STORY_RESOURCES } from "../../shared/utils.ts";
 import { MainStoryVolumeCard } from "./MainStoryVolumeCard.jsx";
 import { MainStoryChapterPanel } from "./MainStoryChapterPanel.jsx";
@@ -10,7 +10,7 @@ import { isVerticalDominantGesture } from "../utils/storyScroll.js";
 import { getFinalVolumeChapters } from "../stories/FinalVolumeStories.js";
 import "../styles/main-story.css";
 
-export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartOne, onClickSound, runBlackoutTransition, series = 1 }) {
+export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartOne, onClickSound, onEpisodeEnter, onFinalSceneChange, runBlackoutTransition, series = 1 }) {
     const seriesId = Number(series) === 2 ? 2 : 1;
     const defaultVolumeId = seriesId === 2 ? "series2-prologue" : "main-1";
     const volumes = useMemo(() => getMainStoryVolumes(language, seriesId).map((volume) => ({
@@ -46,6 +46,8 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
         if (finalReturnTimerRef.current) window.clearTimeout(finalReturnTimerRef.current);
     }, []);
 
+    useEffect(() => () => onFinalSceneChange?.(false), [onFinalSceneChange]);
+
     useEffect(() => {
         if (!isFinalPage) return undefined;
         const frameId = window.requestAnimationFrame(() => {
@@ -80,6 +82,7 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
         setFinalBackgroundVisible(false);
         setFinalVolumeEntered(false);
         setIsFinalPage(true);
+        onFinalSceneChange?.(true);
     };
 
     const handleFinalChapterOpen = (chapter) => {
@@ -103,6 +106,7 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
         setMainContentVisible(false);
         setFinalBackgroundVisible(false);
         setFinalVolumeEntered(false);
+        onFinalSceneChange?.(false);
         if (finalReturnTimerRef.current) window.clearTimeout(finalReturnTimerRef.current);
         window.requestAnimationFrame(() => setMainContentVisible(true));
         finalReturnTimerRef.current = window.setTimeout(() => {
@@ -188,6 +192,7 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
                     chapters={finalChapterDetails}
                     language={language}
                     onChapterChange={(chapter) => setSelectedFinalChapterId(chapter.id)}
+                    onEpisodeEnter={onEpisodeEnter}
                     onClickSound={onClickSound}
                 />}
             </>}

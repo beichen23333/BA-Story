@@ -1,6 +1,7 @@
 import type { OtherSoundsUrls, ResourcesTypes } from "../player-lib/types/resources";
 import type { BGEffectExcelTableItem } from "../player-lib/types/excels";
 import type { Spine } from "@esotericsoftware/spine-pixi-v7";
+import { Howl } from "howler";
 
 // ============================================================
 // 资源配置与路径
@@ -150,6 +151,7 @@ export const RESOURCE_FILES: Array<{ name: string; type: ResourcesTypes }> = [];
 
 export const AUDIO_FILES = {
   theme12: { name: "Theme_12.ogg", type: "bgm" },
+  theme142: { name: "Theme_142.ogg", type: "bgm" },
   buttonTouch: { name: "UI_Button_Touch.wav", type: "sound" },
 };
 
@@ -206,16 +208,19 @@ export async function loadResources(language: string, onProgress?: (progress: nu
   let completed = 0;
   const reportProgress = () => { completed++; onProgress?.(Math.min(99, Math.floor(completed / total * 100))); };
   const audioTasks = Object.entries(AUDIO_FILES).map(([key, config]) => new Promise((resolve) => {
-    const audio = new Audio();
     const url = getResourcesUrl(config.type as "bgm" | "sound", config.name);
-    const onLoaded = () => { cleanup(); reportProgress(); resolve({ key, url, loaded: true, audio }); };
-    const onError = () => { cleanup(); reportProgress(); resolve({ key, url, loaded: false, audio }); };
-    const cleanup = () => { audio.removeEventListener("canplaythrough", onLoaded); audio.removeEventListener("error", onError); };
-    audio.addEventListener("canplaythrough", onLoaded);
-    audio.addEventListener("error", onError);
-    audio.preload = "auto";
-    audio.src = url;
-    audio.load();
+    const format = url.split(/[?#]/)[0].split(".").pop()?.toLowerCase();
+    let settled = false;
+    const finish = (loaded: boolean, audio: Howl) => {
+      if (settled) return;
+      settled = true;
+      reportProgress();
+      resolve({ key, url, loaded, audio });
+    };
+    // 使用 Howler 的 Web Audio 解码与播放，避免创建原生 HTMLAudioElement。
+    // 部分 Android WebView（例如 Via）会把原生媒体元素暴露给系统媒体/视频工具。
+    let audio: Howl;
+    audio = new Howl({ src: [url], format: format ? [format] : undefined, preload: true, html5: false, onload: () => finish(true, audio), onloaderror: () => finish(false, audio) });
   }));
   if (fontFile) {
     void loadCachedFontFace("StoryRemoteFont", getResourcesUrl("font", fontFile)).then((fontLoaded) => {

@@ -497,6 +497,8 @@ export const PLAYER_UI_TEXTS = {
         "about-inside": "<escape>碧蓝档案非官方 WebGL 剧情播放器<br><a href='https://github.com/ba-archive/blue-archive' target='_blank' rel='noopener noreferrer'>https://github.com/ba-archive/blue-archive</a><br><br>Fork 版本修改与优化<br><a href='https://github.com/beichen23333/BA-Story' target='_blank' rel='noopener noreferrer'>https://github.com/beichen23333/BA-Story</a></escape>",
     },
     en: {
+        auto: "Auto",
+        menu: "Menu",
         log: "LOG",
         summary: "Summary",
         summaryCancel: "Cancel",
@@ -813,6 +815,7 @@ Object.keys(PLAYER_UI_EXTRA_TEXTS).forEach((lang) => Object.assign(PLAYER_UI_TEX
 export function getPlayerUiText(key, language) {
     const lang = String(language || "Cn").toLowerCase();
     const langDict = PLAYER_UI_TEXTS[lang] || PLAYER_UI_TEXTS.cn;
-    return langDict[key] || key;
+    const fallbackLabels = { auto: "Auto", menu: "Menu" };
+    return langDict[key] || fallbackLabels[key] || key;
 }
 export { SCHOOL_CLUB_TEXTS } from "./texts/schoolclubtexts.js";

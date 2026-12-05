@@ -2,12 +2,12 @@ import React, { useState, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { Howler } from "howler";
 import { TEXT } from "../shared/texts.js";
-import { LANGUAGE_HTML_MAP, AUDIO_FILES, dataUrl, getResourcesUrl, loadResources } from "../shared/utils.ts";
+import { LANGUAGE_HTML_MAP, dataUrl, getResourcesUrl, loadResources } from "../shared/utils.ts";
 import { useOrientation } from "./hooks/useOrientation";
 import { useClickEffect } from "./hooks/useClickEffect";
 import { Header } from "./components/Header";
 import { MainStoryPanel } from "./components/MainStoryPanel.jsx";
-import { MAIN_STORY_UI_TEXTS } from "../shared/texts/maintexts.js";
+import { MAIN_STORY_UI_TEXTS } from "../shared/texts/mainstorytexts.js";
 import { StoryCard } from "./components/StoryCard";
 import { ArchivePanel } from "./components/ArchivePanel";
 import { AffinityStoryPanel } from "./components/AffinityStoryPanel";
@@ -54,17 +54,19 @@ export function App({ active = true } = {}) {
     try { localStorage.setItem("ba-story-user-name", value); } catch {}
     window.dispatchEvent(new CustomEvent("ba-story-user-name-change", { detail: value }));
   };
-  const loadAndPlayEpisode = async (story, episode) => {
-    const groupId = Number(episode?.GroupId);
+  const loadAndPlayEpisode = async (story, episode, groupIndex = 0) => {
+    const groupIds = Array.isArray(episode?.GroupIds) && episode.GroupIds.length ? episode.GroupIds : [episode?.GroupId];
+    const groupId = Number(groupIds[groupIndex]);
     const url = Number.isInteger(groupId) && groupId > 0 ? getResourcesUrl("scenarioScript", `${groupId}.json`) : "";
     const requestId = ++storyLoadRequestRef.current;
     setStoryLoading(true);
     setStoryLoadError("");
-    setFailedStorySelection({ story, episode });
+    setFailedStorySelection({ story, episode, groupIndex });
     setLoadedStoryData(null);
     if (!url || !Number.isInteger(groupId)) {
       setStoryLoadError((TEXT[language] || TEXT.cn).storyLoadMissingGroupId);
       setStoryLoading(false);
+      if (pendingPlayerSegmentTransitionRef.current) window.dispatchEvent(new CustomEvent("ba-story-player-segment-ready"));
       return;
     }
     try {
@@ -75,12 +77,13 @@ export function App({ active = true } = {}) {
       if (requestId !== storyLoadRequestRef.current) return;
       setLoadedStoryData(data);
       setPlayerReplayKey(0);
-      setPlayingStorySelection({ story, episode });
+      setPlayingStorySelection({ story, episode, groupIndex, groupCount: groupIds.length });
     } catch (error) {
       if (requestId === storyLoadRequestRef.current) {
         const messages = TEXT[language] || TEXT.cn;
         const detail = error?.message === "INVALID_STORY_DATA" ? messages.storyLoadInvalidData : (error?.message || messages.storyLoadInvalidData);
         setStoryLoadError(messages.storyLoadFailed.replace("{groupId}", String(groupId)).replace("{error}", detail));
+        if (pendingPlayerSegmentTransitionRef.current) window.dispatchEvent(new CustomEvent("ba-story-player-segment-ready"));
       }
     } finally {
       if (requestId === storyLoadRequestRef.current) setStoryLoading(false);
@@ -110,6 +113,10 @@ export function App({ active = true } = {}) {
   const [selectedStory, setSelectedStory] = useState(null);
   const [storyInfoSelection, setStoryInfoSelection] = useState(null);
   const [playingStorySelection, setPlayingStorySelection] = useState(null);
+  const playingStorySelectionRef = useRef(null);
+  playingStorySelectionRef.current = playingStorySelection;
+  const pendingPlayerSegmentTransitionRef = useRef(false);
+  const [isFinalVolumeScene, setIsFinalVolumeScene] = useState(false);
   const [loadedStoryData, setLoadedStoryData] = useState(null);
   const [storyLoading, setStoryLoading] = useState(false);
   const [storyLoadError, setStoryLoadError] = useState("");
@@ -127,16 +134,82 @@ export function App({ active = true } = {}) {
   const [flipDirection, setFlipDirection] = useState("next");
   const pageFlipTimer = useRef(null);
   const sceneTransitionTimer = useRef(null);
+  const storyPlayerExitTimerRef = useRef(null);
+  const storyPlayerExitLockRef = useRef(false);
+  const playerVisualTransitionRef = useRef(false);
+  const pendingPlayerExitEventRef = useRef(null);
+  const finalVolumeAudioRef = useRef(null);
+  const menuBgmTransitionTimerRef = useRef(null);
+  const menuBgmTransitionTokenRef = useRef(0);
 
 
   useEffect(() => {
-    const handleStoryPlayerExit = () => {
-      setPlayingStorySelection(null);
-      setLoadedStoryData(null);
+    const fadeOutPlayerCover = () => {
+      if (storyPlayerExitTimerRef.current) window.clearTimeout(storyPlayerExitTimerRef.current);
+      setBlackout("player-fade");
+      storyPlayerExitTimerRef.current = window.setTimeout(() => {
+        setBlackout("");
+        storyPlayerExitLockRef.current = false;
+        storyPlayerExitTimerRef.current = null;
+      }, 240);
+    };
+    const handleSegmentReady = () => {
+      if (!pendingPlayerSegmentTransitionRef.current) return;
+      pendingPlayerSegmentTransitionRef.current = false;
+      fadeOutPlayerCover();
+    };
+    const handleStoryPlayerExit = (event) => {
+      // #nextepisode 标题栏尚未完全淡出/卸载时，暂存退出请求，避免提前切走。
+      if (playerVisualTransitionRef.current) {
+        pendingPlayerExitEventRef.current = event;
+        return;
+      }
+      if (storyPlayerExitLockRef.current) return;
+      const currentSelection = playingStorySelectionRef.current;
+      const nextGroupIndex = (currentSelection?.groupIndex || 0) + 1;
+      const skipRemainingSegments = Boolean(event?.detail?.skipRemainingSegments);
+      const hasNextSegment = Boolean(!skipRemainingSegments && currentSelection && nextGroupIndex < (currentSelection.groupCount || 1));
+      storyPlayerExitLockRef.current = true;
+      pendingPlayerSegmentTransitionRef.current = hasNextSegment;
+      storyLoadRequestRef.current += 1;
+      setStoryLoading(false);
+      Howler.stop();
+      if (storyPlayerExitTimerRef.current) window.clearTimeout(storyPlayerExitTimerRef.current);
+      setBlackout("player-cover");
+      storyPlayerExitTimerRef.current = window.setTimeout(() => {
+        setPlayingStorySelection(null);
+        setLoadedStoryData(null);
+        setFailedStorySelection(null);
+        setStoryLoadError("");
+        storyPlayerExitTimerRef.current = null;
+        if (hasNextSegment) {
+          void loadAndPlayEpisode(currentSelection.story, currentSelection.episode, nextGroupIndex);
+          return;
+        }
+        pendingPlayerSegmentTransitionRef.current = false;
+        fadeOutPlayerCover();
+      }, 420);
+    };
+    const handlePlayerVisualTransition = (event) => {
+      playerVisualTransitionRef.current = Boolean(event?.detail?.active);
+      if (!playerVisualTransitionRef.current && pendingPlayerExitEventRef.current) {
+        const pendingExitEvent = pendingPlayerExitEventRef.current;
+        pendingPlayerExitEventRef.current = null;
+        handleStoryPlayerExit(pendingExitEvent);
+      }
     };
     window.addEventListener("ba-story-player-exit", handleStoryPlayerExit);
-    return () => window.removeEventListener("ba-story-player-exit", handleStoryPlayerExit);
-  }, []);
+    window.addEventListener("ba-story-player-segment-ready", handleSegmentReady);
+    window.addEventListener("ba-story-player-visual-transition", handlePlayerVisualTransition);
+    return () => {
+      window.removeEventListener("ba-story-player-exit", handleStoryPlayerExit);
+      window.removeEventListener("ba-story-player-segment-ready", handleSegmentReady);
+      window.removeEventListener("ba-story-player-visual-transition", handlePlayerVisualTransition);
+      pendingPlayerExitEventRef.current = null;
+      playerVisualTransitionRef.current = false;
+      if (storyPlayerExitTimerRef.current) window.clearTimeout(storyPlayerExitTimerRef.current);
+    };
+  }, [language]);
 
   useEffect(() => {
     if (!playingStorySelection) return undefined;
@@ -183,42 +256,63 @@ export function App({ active = true } = {}) {
   const audioRef = useRef(null);
   const buttonTouchAudioRef = useRef(null);
   const menuBgmBlockedRef = useRef(false);
-  const bgmUnlockHandlerRef = useRef(null);
+
+  const transitionMenuBgm = (mode, duration = 1500) => {
+    const mainAudio = audioRef.current;
+    const finalAudio = finalVolumeAudioRef.current;
+    const targetAudio = mode === "final" ? finalAudio : mainAudio;
+    const sourceAudio = mode === "final" ? mainAudio : finalAudio;
+    if (!targetAudio) return;
+    if (menuBgmTransitionTimerRef.current) window.clearTimeout(menuBgmTransitionTimerRef.current);
+    const token = ++menuBgmTransitionTokenRef.current;
+    const sourcePlaying = Boolean(sourceAudio?.playing?.());
+    const targetPlaying = Boolean(targetAudio.playing?.());
+    if (!sourcePlaying) {
+      if (!targetPlaying) targetAudio.play();
+      targetAudio.volume(1);
+      return;
+    }
+    const sourceVolume = Number(sourceAudio.volume?.() ?? 1);
+    const targetVolume = targetPlaying ? Number(targetAudio.volume?.() ?? 0) : 0;
+    targetAudio.loop(true);
+    if (!targetPlaying) {
+      targetAudio.volume(0);
+      targetAudio.play();
+    }
+    targetAudio.fade(targetVolume, 1, duration);
+    sourceAudio.fade(sourceVolume, 0, duration);
+    menuBgmTransitionTimerRef.current = window.setTimeout(() => {
+      if (token !== menuBgmTransitionTokenRef.current) return;
+      sourceAudio.stop();
+      sourceAudio.volume(1);
+      targetAudio.volume(1);
+      menuBgmTransitionTimerRef.current = null;
+    }, duration + 80);
+  };
 
   // 全局点击特效（蔚蓝档案光环粒子：横屏显示；竖屏模式或出现横屏提示遮罩时不触发、不显示）
   useClickEffect(showRotatePrompt || (isMobile && portrait));
 
   const stopMenuAudio = () => {
     menuBgmBlockedRef.current = true;
-    if (bgmUnlockHandlerRef.current) {
-      window.removeEventListener("pointerdown", bgmUnlockHandlerRef.current);
-      window.removeEventListener("keydown", bgmUnlockHandlerRef.current);
-      window.removeEventListener("click", bgmUnlockHandlerRef.current);
-      bgmUnlockHandlerRef.current = null;
-    }
-    const stopMedia = (media) => {
-      try {
-        media.pause();
-        media.currentTime = 0;
-        media.removeAttribute("autoplay");
-      } catch {}
-    };
-    if (audioRef.current) stopMedia(audioRef.current);
-    if (buttonTouchAudioRef.current) stopMedia(buttonTouchAudioRef.current);
-    document.querySelectorAll("audio, video").forEach(stopMedia);
+    if (menuBgmTransitionTimerRef.current) window.clearTimeout(menuBgmTransitionTimerRef.current);
+    menuBgmTransitionTimerRef.current = null;
+    menuBgmTransitionTokenRef.current += 1;
+    audioRef.current?.stop?.();
+    finalVolumeAudioRef.current?.stop?.();
+    audioRef.current?.volume?.(1);
+    finalVolumeAudioRef.current?.volume?.(1);
+    buttonTouchAudioRef.current?.stop?.();
+    // 关闭剧情前停止 Howler 音频；不再操作 document 内的原生 audio/video 元素。
     Howler.stop();
-    try {
-      const context = Howler.ctx;
-      if (context && context.state === "running") context.suspend();
-    } catch {}
   };
 
   // 卡片点击音效播放函数
   const playButtonTouchSound = () => {
     try {
       if (!buttonTouchAudioRef.current) return;
-      buttonTouchAudioRef.current.currentTime = 0;
-      buttonTouchAudioRef.current.play().catch(() => {});
+      buttonTouchAudioRef.current.stop();
+      buttonTouchAudioRef.current.play();
     } catch {
       // 容错处理
     }
@@ -269,10 +363,15 @@ export function App({ active = true } = {}) {
     }).then((loadedRes) => {
       if (!alive) return;
       const themeAudio = loadedRes?.audios?.find((item) => item.key === "theme12")?.audio;
+      const finalVolumeAudio = loadedRes?.audios?.find((item) => item.key === "theme142")?.audio;
       const buttonTouchAudio = loadedRes?.audios?.find((item) => item.key === "buttonTouch")?.audio;
       if (themeAudio) {
-        themeAudio.loop = true;
+        themeAudio.loop(true);
         audioRef.current = themeAudio;
+      }
+      if (finalVolumeAudio) {
+        finalVolumeAudio.loop(true);
+        finalVolumeAudioRef.current = finalVolumeAudio;
       }
       if (buttonTouchAudio) buttonTouchAudioRef.current = buttonTouchAudio;
     }).finally(() => {
@@ -287,7 +386,7 @@ export function App({ active = true } = {}) {
     };
   }, []);
 
-  // 页面标题用于浏览器标签/小窗标识，不使用界面文案“故事”，避免 Via 等 WebView 容器将其显示为悬浮窗标题。
+  // 页面标题只标识站点；菜单音频统一由 Web Audio 播放，避免原生媒体元素把页面标题用作系统播放器标题。
   useEffect(() => {
     document.documentElement.lang = LANGUAGE_HTML_MAP[language] || "en";
     document.title = "蔚蓝档案剧情站";
@@ -298,64 +397,36 @@ export function App({ active = true } = {}) {
   // 移动端：横屏时播放，竖屏（展示横屏旋转提示时）暂停音乐。
   useEffect(() => {
     if (!resourcesReady) return;
-
-    if (!audioRef.current) {
-      const audio = new Audio(getResourcesUrl("bgm", AUDIO_FILES.theme12.name));
-      audio.loop = true;
-      audioRef.current = audio;
-    }
-
-    const audio = audioRef.current;
-
-    const playAudio = () => {
-      if (menuBgmBlockedRef.current || playingStorySelection) return;
-      if (audio.paused) {
-        audio.play().catch(() => {
-          const unlock = () => {
-            if (!menuBgmBlockedRef.current && !playingStorySelection) {
-              audio.play().catch(() => {});
-            }
-            window.removeEventListener("pointerdown", unlock);
-            window.removeEventListener("keydown", unlock);
-            window.removeEventListener("click", unlock);
-            if (bgmUnlockHandlerRef.current === unlock) bgmUnlockHandlerRef.current = null;
-          };
-          bgmUnlockHandlerRef.current = unlock;
-          window.addEventListener("pointerdown", unlock, { once: true });
-          window.addEventListener("keydown", unlock, { once: true });
-          window.addEventListener("click", unlock, { once: true });
-        });
-      }
-    };
-
     if (playingStorySelection) {
       stopMenuAudio();
       return;
     }
-
     menuBgmBlockedRef.current = false;
     const shouldPlayBgm = !menuBgmBlockedRef.current && (!isMobile || !portrait);
-
     if (shouldPlayBgm) {
-      playAudio();
+      transitionMenuBgm(isFinalVolumeScene ? "final" : "main");
     } else {
-      audio.pause();
+      if (menuBgmTransitionTimerRef.current) window.clearTimeout(menuBgmTransitionTimerRef.current);
+      menuBgmTransitionTimerRef.current = null;
+      menuBgmTransitionTokenRef.current += 1;
+      audioRef.current?.pause?.();
+      finalVolumeAudioRef.current?.pause?.();
     }
-  }, [portrait, isMobile, resourcesReady, playingStorySelection]);
+  }, [portrait, isMobile, resourcesReady, playingStorySelection, isFinalVolumeScene]);
 
   // 组件卸载时释放音频
   useEffect(() => {
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
-      if (buttonTouchAudioRef.current) {
-        buttonTouchAudioRef.current.pause();
-        buttonTouchAudioRef.current = null;
-      }
+      audioRef.current?.unload?.();
+      audioRef.current = null;
+      finalVolumeAudioRef.current?.unload?.();
+      finalVolumeAudioRef.current = null;
+      buttonTouchAudioRef.current?.unload?.();
+      buttonTouchAudioRef.current = null;
       if (pageFlipTimer.current) window.clearTimeout(pageFlipTimer.current);
       if (sceneTransitionTimer.current) window.clearTimeout(sceneTransitionTimer.current);
+      if (storyPlayerExitTimerRef.current) window.clearTimeout(storyPlayerExitTimerRef.current);
+      if (menuBgmTransitionTimerRef.current) window.clearTimeout(menuBgmTransitionTimerRef.current);
     };
   }, []);
 
@@ -595,6 +666,10 @@ export function App({ active = true } = {}) {
         backLabel={t.back}
         onBack={returnToScenarioMenu}
         onClickSound={playButtonTouchSound}
+        onEpisodeEnter={(episode, chapter) => {
+          setStoryInfoSelection({ story: { id: chapter?.id || "final-volume", title: chapter?.title || "Final" }, episode });
+        }}
+        onFinalSceneChange={setIsFinalVolumeScene}
         runBlackoutTransition={runBlackoutTransition}
         onPartTwo={() => {
           playButtonTouchSound();
@@ -611,6 +686,7 @@ export function App({ active = true } = {}) {
           });
         }}
       />
+      {storyInfoSelection && <StoryInfoModal story={storyInfoSelection.story} episode={storyInfoSelection.episode} language={language} userName={userName} onClose={() => setStoryInfoSelection(null)} onEnter={(story, episode) => { stopMenuAudio(); playButtonTouchSound(); setStoryInfoSelection(null); void loadAndPlayEpisode(story, episode); }} />}
     </div>}
     {!mainStoryOpen && <Header t={(archiveOpen || affinityStoryOpen || workStoryOpen || eventStoryOpen) ? { ...t, pageTitle: t.archiveTitle } : groupStoryOpen ? { ...t, pageTitle: miniStoryMode ? t.affinity : (clubDetailOpen ? t.clubDetailTitle : t.clubTitle) } : t} language={language} setLanguage={setLanguage} voiceLanguage={voiceLanguage} setVoiceLanguage={setVoiceLanguage} userName={userName} setUserName={setUserName} isClubDetail={groupStoryOpen && clubDetailOpen}/>}
       <section key={sceneEntryKey} className={`story-layout ${mainStoryOpen || archiveOpen || affinityStoryOpen || workStoryOpen || eventStoryOpen ? "story-layout-hidden" : ""}`} aria-label={t.pageTitle}>
@@ -705,7 +781,7 @@ export function App({ active = true } = {}) {
       </>}
       {playingStorySelection && loadedStoryData && <StoryPlayer
         className="ba-story-player-page"
-        key={`${playingStorySelection.story?.id ?? "story"}-${playingStorySelection.episode?.id ?? "episode"}-${playerReplayKey}`}
+        key={`${playingStorySelection.story?.id ?? "story"}-${playingStorySelection.episode?.id ?? "episode"}-${playingStorySelection.groupIndex ?? 0}-${playerReplayKey}`}
         story={loadedStoryData}
         dataUrl={dataUrl}
         width={1280}
@@ -717,9 +793,10 @@ export function App({ active = true } = {}) {
         startFullScreen={false}
         useMp3={false}
         usePC={false}
+        onInitiated={() => window.dispatchEvent(new CustomEvent("ba-story-player-segment-ready"))}
         onEnd={() => {
-          setPlayingStorySelection(null);
-          setLoadedStoryData(null);
+          // 自然播放结束与手动跳过统一走同一套黑屏退出/分段续播流程。
+          window.dispatchEvent(new CustomEvent("ba-story-player-exit"));
         }}
         onError={() => {}}
       />}
@@ -728,12 +805,12 @@ export function App({ active = true } = {}) {
         <div style={{ maxWidth: 520, width: "100%", padding: 24, borderRadius: 12, background: "#fff", color: "#26364b", textAlign: "center", boxShadow: "0 12px 40px rgba(0,0,0,.28)" }}>
           <p style={{ margin: "0 0 18px", overflowWrap: "anywhere" }}>{storyLoadError}</p>
           <div style={{ display: "flex", justifyContent: "center", gap: 12 }}>
-            <button type="button" onClick={() => { const target = failedStorySelection; setStoryLoadError(""); if (target) void loadAndPlayEpisode(target.story, target.episode); }} style={{ padding: "9px 18px", border: 0, borderRadius: 7, background: "#344f7e", color: "#fff", cursor: "pointer" }}>{(TEXT[language] || TEXT.cn).retry}</button>
-            <button type="button" onClick={() => { setStoryLoadError(""); setFailedStorySelection(null); }} style={{ padding: "9px 18px", border: "1px solid #b8c0cc", borderRadius: 7, background: "#fff", color: "#344f7e", cursor: "pointer" }}>{(TEXT[language] || TEXT.cn).close}</button>
+            <button type="button" onClick={() => { const target = failedStorySelection; setStoryLoadError(""); if (target) void loadAndPlayEpisode(target.story, target.episode, target.groupIndex || 0); }} style={{ padding: "9px 18px", border: 0, borderRadius: 7, background: "#344f7e", color: "#fff", cursor: "pointer" }}>{(TEXT[language] || TEXT.cn).retry}</button>
+            <button type="button" onClick={() => { setStoryLoadError(""); window.dispatchEvent(new CustomEvent("ba-story-player-exit", { detail: { skipRemainingSegments: true } })); }} style={{ padding: "9px 18px", border: "1px solid #b8c0cc", borderRadius: 7, background: "#fff", color: "#344f7e", cursor: "pointer" }}>{(TEXT[language] || TEXT.cn).close}</button>
           </div>
         </div>
       </div>}
-      {blackout && <div className={`story-scene-blackout ${blackout === "fade" ? "is-fading" : "is-cover"}`} aria-hidden="true" />}
+      {blackout && <div className={`story-scene-blackout ${blackout === "fade" || blackout === "player-fade" ? "is-fading" : "is-cover"} ${blackout.startsWith("player-") ? "story-player-exit-blackout" : ""}`} aria-hidden="true" />}
       {showRotatePrompt && (
         <OrientationOverlay t={t} onEnterLandscape={enterLandscape} busy={orientationBusy} />
       )}

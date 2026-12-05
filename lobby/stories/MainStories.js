@@ -1,5 +1,5 @@
 import { getResourcesUrl } from "../../shared/utils.ts";
-import { MAIN_STORY_CHAPTER_DESCRIPTION_TEXTS, MAIN_STORY_CHAPTER_TEXTS, MAIN_STORY_CHAPTER_TITLE_TEXTS, MAIN_STORY_VOLUME_DESCRIPTION_TEXTS, MAIN_STORY_VOLUME_TITLE_TEXTS } from "../../shared/texts/maintexts.js";
+import { MAIN_STORY_CHAPTER_DESCRIPTION_TEXTS, MAIN_STORY_CHAPTER_TEXTS, MAIN_STORY_CHAPTER_TITLE_TEXTS, MAIN_STORY_VOLUME_DESCRIPTION_TEXTS, MAIN_STORY_VOLUME_TITLE_TEXTS } from "../../shared/texts/mainstorytexts.js";
 
 export const MAIN_STORY_VOLUME_CONFIG = [
     { id: "prologue", number: 0, titleKey: 4054753253, descriptionKey: 1557014655, image: "Prologue_Volume_1.png" },

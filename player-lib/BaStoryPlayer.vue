@@ -66,6 +66,12 @@ const props = withDefaults(defineProps<PlayerProps>(), {
 });
 const storySummary = ref({ ...props.storySummary });
 storySummary.value.summary = storySummary.value.summary.replaceAll("[USERNAME]", props.userName);
+watch(() => props.storySummary, (value) => {
+  storySummary.value = {
+    ...value,
+    summary: value.summary.replaceAll("[USERNAME]", props.userName),
+  };
+}, { deep: true });
 watch(() => props.userName, (value) => {
   initPrivateState().userName = value;
   storySummary.value = {

@@ -1,6 +1,6 @@
 import React from "react";
 import { ChevronDown } from "lucide-react";
-import { MAIN_STORY_UI_TEXTS } from "../../shared/texts/maintexts.js";
+import { MAIN_STORY_UI_TEXTS } from "../../shared/texts/mainstorytexts.js";
 import { MAIN_STORY_RESOURCES } from "../../shared/utils.ts";
 import { useStoryCardTouch } from "../hooks/useStoryCardTouch.js";
 

@@ -5,9 +5,7 @@ import { getWorkStoryPage } from "../stories/WorkStories.js";
 import { getEventStoryPage } from "../stories/EventStories.js";
 import { TEXT } from "../../shared/texts.js";
 import { getResourcesUrl, replaceUserNameText } from "../../shared/utils.ts";
-const fileIcon = "./assets/file.png";
-const blueButton = "./assets/CCG_Img_BtnBlue.png";
-import "../styles/story-detail.css";
+import { StoryEpisodesPanel } from "./StoryEpisodesPanel.jsx";
 
 function localizeEpisode(episode, index, language, title, userName) {
   if (typeof episode === "string") return { id: index, title: replaceUserNameText(episode, userName) };
@@ -41,19 +39,6 @@ export function StoryDetailPanel({ story, pageIndex = 0, language = "cn", onBack
       </div>
       <p className="story-detail-description">{displayDescription || t.invalidStory}</p>
     </article>
-    <section className={`story-detail-episodes ${storyType === "work" ? "story-detail-episodes-direct" : eventEpisodeEntry ? "story-detail-episodes-event" : ""}`}>
-      <h2 className="story-detail-episodes-heading">{t.selectStory}</h2>
-      <p className={`story-detail-episodes-note ${directEpisodeEntry ? "story-detail-episodes-note-hidden" : ""}`}>{t.episodeComplete}</p>
-      <div className="story-detail-episode-scroll">
-        {episodes.length ? episodes.map((episode, index) => <article className="story-detail-episode" key={`${episode.id}-${index}`}>
-          {(!directEpisodeEntry || eventEpisodeEntry) && <div className={`story-detail-episode-index ${eventEpisodeEntry ? "story-detail-event-episode-index" : ""}`}><div className="story-detail-episode-number">{String(episode.number ?? episode.id ?? index + 1).padStart(2, "0")}</div>{!eventEpisodeEntry && <img className="story-detail-file-icon" src={fileIcon} alt="" draggable="false" />}</div>}
-          <div className="story-detail-episode-title" title={episode.selectionTitle || episode.title}>{episode.selectionTitle || episode.title}</div>
-          <button className="story-detail-enter" type="button" onClick={() => onEpisodeSelect?.(current, episode)}>
-            <img src={blueButton} alt="" draggable="false" />
-            <span>{t.enterEpisode}</span>
-          </button>
-        </article>) : <p className="story-detail-empty">{t.noEpisodes}</p>}
-      </div>
-    </section>
+    <StoryEpisodesPanel className={storyType === "work" ? "story-detail-episodes-direct" : eventEpisodeEntry ? "story-detail-episodes-event" : ""} episodes={episodes} heading={t.selectStory} note={t.episodeComplete} noteHidden={directEpisodeEntry} enterLabel={t.enterEpisode} emptyLabel={t.noEpisodes} directEpisodeEntry={directEpisodeEntry} eventEpisodeEntry={eventEpisodeEntry} onEpisodeSelect={(episode) => onEpisodeSelect?.(current, episode)} />
   </section>;
 }

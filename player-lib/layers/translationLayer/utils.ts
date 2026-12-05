@@ -353,8 +353,38 @@ function walkNxAST(root: NxAST, effects: TextEffect[]): Text[] {
 }
 
 /**
- * 选择文字, 当没有当前语言文字时返回日文
+ * 从 ScriptKr 中提取韩文正文，兼容标题、地点、旁白、角色对白、特效文字及选项。
  */
+function getKoreanScriptText(rawStoryUnit: StoryRawUnit): string | undefined {
+  const script = String(rawStoryUnit.ScriptKr ?? "");
+  if (!script || script === "undefined" || script === "null") return undefined;
+  const lines = script.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  // 标题、地点、下一话与结尾的韩文文本直接写在对应指令之后。
+  for (const line of lines) {
+    const directive = /^#(?:title|place|nextepisode|ending);([\s\S]*)$/i.exec(line);
+    if (directive?.[1]) return directive[1].trim();
+    // #na 既可能直接携带旁白，也可能是“角色名;对白”两段格式。
+    const narration = /^#na;([^;\n]+)(?:;([\s\S]*))?$/i.exec(line);
+    if (narration) return (narration[2] || narration[1]).trim();
+  }
+  // 角色对白格式：位置;角色名;表情编号;韩文对白。
+  for (const line of lines) {
+    const dialogue = /^(?!#)[1-5];[^;\n]+;[^;\n]+;([\s\S]+)$/.exec(line);
+    if (dialogue?.[1]) return dialogue[1].trim();
+  }
+  // 特殊文字节点的正文参数。
+  for (const line of lines) {
+    const st = /^#st;\[-?\d+,-?\d+\];(?:serial|instant|smooth);\d+;([\s\S]+)$/i.exec(line);
+    if (st?.[1]) return st[1].trim();
+    const stm = /^#stm;\[0,-?\d+\];(?:serial|instant|smooth);\d+;([\s\S]+)$/i.exec(line);
+    if (stm?.[1]) return stm[1].trim();
+  }
+  // 选项文字保留原始 [sN] 标记，交由现有选项解析器处理。
+  const optionLines = lines.filter(line => /\[n?s\d{0,2}]/i.test(line));
+  if (optionLines.length) return optionLines.join("\n");
+  return undefined;
+}
+
 export function getText(
   rawStoryUnit: StoryRawUnit,
   language: Language
@@ -362,11 +392,17 @@ export function getText(
   const textProperty = `Text${language}` as const;
   const localized = Reflect.get(rawStoryUnit, textProperty);
   const english = Reflect.get(rawStoryUnit, "TextEn");
-  const text = localized !== undefined && localized !== null && String(localized) !== ""
-    ? String(localized)
-    : english !== undefined && english !== null && String(english) !== ""
-      ? String(english)
-      : String(rawStoryUnit.TextJp ?? "");
+  const japanese = Reflect.get(rawStoryUnit, "TextJp");
+  const koreanScript = String(language).toLowerCase() === "kr"
+    ? getKoreanScriptText(rawStoryUnit)
+    : undefined;
+  const text = koreanScript !== undefined && koreanScript !== ""
+    ? koreanScript
+    : localized !== undefined && localized !== null && String(localized) !== ""
+      ? String(localized)
+      : english !== undefined && english !== null && String(english) !== ""
+        ? String(english)
+        : String(japanese ?? "");
   return text.replaceAll("[USERNAME]", String(playerStore.userName ?? ""));
 }
 
