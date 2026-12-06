@@ -1,5 +1,5 @@
 import { getResourcesUrl } from "../../shared/utils.ts";
-import { FINAL_VOLUME_CHAPTER_1_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_1_EPISODE_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_LIST_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_3_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_3_EPISODE_LIST_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_3_EPISODE_TITLE_TEXTS, MAIN_STORY_CHAPTER_DESCRIPTION_TEXTS, MAIN_STORY_CHAPTER_TITLE_TEXTS, MAIN_STORY_CHAPTER_TEXTS, MAIN_STORY_VOLUME_DESCRIPTION_TEXTS, MAIN_STORY_VOLUME_TITLE_TEXTS, PROLOGUE_EPISODE_DESCRIPTION_TEXTS, PROLOGUE_EPISODE_SEGMENT_TITLE_TEXTS, PROLOGUE_EPISODE_TITLE_TEXTS } from "../../shared/texts/mainstorytexts.js";
+import { FINAL_VOLUME_CHAPTER_1_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_1_EPISODE_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_LIST_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_3_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_3_EPISODE_LIST_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_3_EPISODE_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_4_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_4_EPISODE_LIST_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_4_EPISODE_TITLE_TEXTS, MAIN_STORY_CHAPTER_DESCRIPTION_TEXTS, MAIN_STORY_CHAPTER_TITLE_TEXTS, MAIN_STORY_CHAPTER_TEXTS, MAIN_STORY_VOLUME_DESCRIPTION_TEXTS, MAIN_STORY_VOLUME_TITLE_TEXTS, PROLOGUE_EPISODE_DESCRIPTION_TEXTS, PROLOGUE_EPISODE_SEGMENT_TITLE_TEXTS, PROLOGUE_EPISODE_TITLE_TEXTS } from "../../shared/texts/mainstorytexts.js";
 
 export const MAIN_STORY_VOLUME_CONFIG = [
     { id: "prologue", number: 0, titleKey: 4054753253, descriptionKey: 1557014655, image: "Prologue_Volume_1.png" },
@@ -481,6 +481,44 @@ export function getFinalVolumeChapter3Episodes(language = "cn") {
         const firstSegment = segments[0];
         const groupIds = [...group.groupIds];
         return { id: `final-chapter-3-episode-${index + 1}`, number: index + 1, key: listTitleRecord.Key, title: getLocalizedRecordText(listTitleRecord, language), selectionTitle: getLocalizedRecordText(listTitleRecord, language), description: firstSegment.description, previewTitle: firstSegment.title, previewDescription: firstSegment.description, GroupId: groupIds[0], GroupIds: groupIds, segments };
+    }).reverse();
+}
+
+
+
+const FINAL_VOLUME_CHAPTER_4_EPISODE_GROUPS = [
+    { listTitleKey: 2750448144, groupIds: [104010], segments: [{ titleKey: 1490470304, descriptionKey: 1765923020 }] },
+    { listTitleKey: 4058863001, groupIds: [104020], segments: [{ titleKey: 3647243136, descriptionKey: 2615819851 }] },
+    { listTitleKey: 142360914, groupIds: [104030, 104035], segments: [{ titleKey: 3257700775, descriptionKey: 3695169812 }] },
+    { listTitleKey: 439686079, groupIds: [104040], segments: [{ titleKey: 3387237276, descriptionKey: 2048912704 }] },
+    { listTitleKey: 3030643080, groupIds: [104050], segments: [{ titleKey: 828369729, descriptionKey: 4054721821 }] },
+    { listTitleKey: 1486924515, groupIds: [104060], segments: [{ titleKey: 2057330540, descriptionKey: 1214415501 }] },
+    { listTitleKey: 2996757983, groupIds: [104070, 104071], segments: [{ titleKey: 2106964121, descriptionKey: 248567209 }] },
+    { listTitleKey: 1194754866, groupIds: [104080], segments: [{ titleKey: 301154037, descriptionKey: 3245849038 }] },
+    { listTitleKey: 294038521, groupIds: [104090], segments: [{ titleKey: 3096659346, descriptionKey: 2589530285 }] },
+    { listTitleKey: 781634895, groupIds: [104100], segments: [{ titleKey: 1378875601, descriptionKey: 1401260434 }] },
+    { listTitleKey: 484916959, groupIds: [104110], segments: [{ titleKey: 2819824296, descriptionKey: 3130167285 }] },
+    { listTitleKey: 2971286506, groupIds: [104120], segments: [{ titleKey: 1389029183, descriptionKey: 2385825589 }] }
+];
+const FINAL_VOLUME_CHAPTER_4_GROUP_IDS = FINAL_VOLUME_CHAPTER_4_EPISODE_GROUPS.flatMap((episode) => episode.groupIds);
+if (FINAL_VOLUME_CHAPTER_4_EPISODE_GROUPS.length !== 12) throw new Error("Final Volume Chapter 4 must contain exactly 12 episodes.");
+if (FINAL_VOLUME_CHAPTER_4_GROUP_IDS.length !== 14 || new Set(FINAL_VOLUME_CHAPTER_4_GROUP_IDS).size !== 14) throw new Error("Final Volume Chapter 4 GroupIds must contain 14 unique entries.");
+
+export function getFinalVolumeChapter4Episodes(language = "cn") {
+    return FINAL_VOLUME_CHAPTER_4_EPISODE_GROUPS.map((group, index) => {
+        const listTitleRecord = FINAL_VOLUME_CHAPTER_4_EPISODE_LIST_TITLE_TEXTS.find((record) => record.Key === group.listTitleKey);
+        if (!listTitleRecord || !Array.isArray(group.groupIds) || !group.groupIds.length || !Array.isArray(group.segments) || !group.segments.length) throw new Error(`Invalid Final Volume Chapter 4 episode at index ${index}.`);
+        const firstSegmentConfig = group.segments[0];
+        const segments = group.groupIds.map((groupId, segmentIndex) => {
+            const segmentConfig = group.segments[segmentIndex] || firstSegmentConfig;
+            const titleRecord = FINAL_VOLUME_CHAPTER_4_EPISODE_TITLE_TEXTS.find((record) => record.Key === segmentConfig.titleKey);
+            const descriptionRecord = FINAL_VOLUME_CHAPTER_4_EPISODE_DESCRIPTION_TEXTS.find((record) => record.Key === segmentConfig.descriptionKey);
+            if (!titleRecord || !descriptionRecord || !Number.isInteger(groupId) || groupId <= 0) throw new Error(`Invalid Final Volume Chapter 4 segment in episode ${index + 1}.`);
+            return { title: getLocalizedRecordText(titleRecord, language), description: getLocalizedRecordText(descriptionRecord, language), GroupId: groupId };
+        });
+        const firstSegment = segments[0];
+        const groupIds = [...group.groupIds];
+        return { id: `final-chapter-4-episode-${index + 1}`, number: index + 1, key: listTitleRecord.Key, title: getLocalizedRecordText(listTitleRecord, language), selectionTitle: getLocalizedRecordText(listTitleRecord, language), description: firstSegment.description, previewTitle: firstSegment.title, previewDescription: firstSegment.description, GroupId: groupIds[0], GroupIds: groupIds, segments };
     }).reverse();
 }
 
