@@ -1,92 +1,114 @@
 // Work story display text. Add new story IDs here; episode metadata belongs in WORK_STORY_EPISODES.
 export const WORK_STORY_TEXTS = {
   "WeekDungeon": {
-    "cn": ['特别委托', '桃可委托的特殊任务的相关记录。'],
-    "en": ['Special Commission', 'Records of special tasks commissioned by Momoka.'],
-    "kr": ['특별 의뢰', '모모카가 의뢰한 특수 임무 기록.'],
-    "jp": ['特別依頼', 'モモカから依頼された特殊任務の記録。'],
-    "tw": ['特別委託', '桃可委託的特殊任務相關紀錄。'],
-    "th": ['ภารกิจพิเศษ', 'บันทึกภารกิจพิเศษที่โมโมกะมอบหมาย'],
+      key: 3324190954,
+      descriptionKey: 4009926499,
+    "cn": ["特别委托", "桃可委托的特殊任务的相关记录。"],
+    "en": ["Commissions", "A record of Momoka's special missions."],
+    "kr": ["특별의뢰", "모모카가 의뢰한 특별한 임무들에 대한 기록입니다."],
+    "jp": ["特別依頼", "モモカに依頼された特別な任務についての記録です。"],
+    "tw": ["特殊任務", "桃香委託的特別任務相關記錄。"],
+    "th": ["คำขอพิเศษ", "บันทึกภารกิจพิเศษต่างๆ ของโมโมกะ"],
   },
   "Chaser": {
-    "cn": ['悬赏通缉', '桃可委托的基沃托斯悬赏通缉犯的相关记录。'],
-    "en": ['Bounty Search', 'Records of wanted criminals in Kivotos commissioned by Momoka.'],
-    "kr": ['현상수배', '모모카가 의뢰한 키보토스 지명수배범 기록.'],
-    "jp": ['指名手配', 'モモカから依頼されたキヴォトスの指名手配犯の記録。'],
-    "tw": ['懸賞通緝', '桃可委託的基沃托斯懸賞通緝犯相關紀錄。'],
-    "th": ['ประกาศจับ', 'บันทึกผู้ต้องหาที่ถูกประกาศจับในคิโวทอส'],
+      key: 1701004841,
+      descriptionKey: 734729316,
+    "cn": ["悬赏通缉", "桃可委托的基沃托斯悬赏通缉犯的相关记录。"],
+    "en": ["Bounty", "A record of Momoka's bounties in Kivotos."],
+    "kr": ["현상수배", "모모카가 의뢰한 키보토스의 현상수배범들에 대한 기록입니다."],
+    "jp": ["指名手配", "モモカに依頼されたキヴォトスの指名手配犯に関する記録です。"],
+    "tw": ["懸賞通緝", "桃香委託的奇普托斯懸賞通緝犯相關記錄。"],
+    "th": ["ประกาศจับ", "บันทึกเรื่องเกี่ยวกับอาชญากร ที่เป็นที่ต้องการของคิโวทอส ที่โมโมกะได้ขอร้องมา"],
   },
   "Craft": {
-    "cn": ['制造', '会长留下的制造工坊的相关记录。'],
-    "en": ['Crafting', 'Records of the crafting workshop left by the president.'],
-    "kr": ['제조', '회장이 남긴 제조 공방 기록.'],
-    "jp": ['製造', '会長が残した製造工房の記録。'],
-    "tw": ['製造', '會長留下的製造工坊相關紀錄。'],
-    "th": ['การผลิต', 'บันทึกโรงงานผลิตที่ประธานทิ้งไว้'],
+      key: 384873518,
+      descriptionKey: 2432995746,
+    "cn": ["制造", "会长留下的制造工坊的相关记录。"],
+    "en": ["Craft", "A record of the Crafting Chamber left by the General Student Council president."],
+    "kr": ["제조", "총학생회장이 남긴 크래프트 챔버에 대한 기록입니다."],
+    "jp": ["製造", "連邦生徒会長が残した、クラフトチェンバーに関する記録です。"],
+    "tw": ["製造", "聯邦學生會長留下的工藝室相關記錄。"],
+    "th": ["สร้าง", "บันทึกห้องการผลิต ที่ประธานองค์การนักเรียนเป็นผู้เขียนเอาไว้"],
   },
   "EliminateRaid": {
-    "cn": ['总力战', '总力战的记录。'],
-    "en": ['Total Assault', 'Records of Total Assault.'],
-    "kr": ['총력전', '총력전 기록.'],
-    "jp": ['総力戦', '総力戦の記録。'],
-    "tw": ['總力戰', '總力戰的紀錄。'],
-    "th": ['การจู่โจมรวม', 'บันทึกการจู่โจมรวม'],
+      key: 1124168680,
+      descriptionKey: 4132837465,
+    "cn": ["总力战", "基沃托斯各地诡异现象的相关记录。"],
+    "en": ["Total Assault", "A record of the strange phenomena happening across Kivotos."],
+    "kr": ["총력전", "키보토스 곳곳의 기이한 현상에 대한 기록입니다."],
+    "jp": ["総力戦", "キヴォトスの各地で起きている不思議な現象についての記録です。"],
+    "tw": ["總力戰", "奇普托斯各地奇異現象相關記錄。"],
+    "th": ["เรดบอส", "บันทึกเหตุการณ์แปลกประหลาดต่างๆ ที่เกิดขึ้นในคิโวทอส"],
   },
   "Arena": {
-    "cn": ['战术对抗赛', '联合战术对抗赛的相关记录。'],
-    "en": ['Tactical Challenge', 'Records of the Joint Tactical Challenge.'],
-    "kr": ['전술 대항전', '연합 전술 대항전 기록.'],
-    "jp": ['戦術対抗戦', '合同戦術対抗戦の記録。'],
-    "tw": ['戰術對抗賽', '聯合戰術對抗賽的相關紀錄。'],
-    "th": ['การแข่งขันยุทธวิธี', 'บันทึกการแข่งขันยุทธวิธีร่วม'],
+      key: 1223830908,
+      descriptionKey: 2897118774,
+    "cn": ["战术对抗赛", "联合战术对抗赛的相关记录。"],
+    "en": ["Tactical Challenge", "A record of the Tactical Challenge."],
+    "kr": ["전술 대회", "전술경연 대회에 대한 기록입니다."],
+    "jp": ["戦術対抗戦", "合同戦術対抗戦についての記録です。"],
+    "tw": ["戰術大賽", "聯合戰術大賽相關記錄。"],
+    "th": ["อารีน่า", "บันทึกการเข้าร่วมประลองในสงครามยุทธวิธี"],
   },
   "Shop": {
-    "cn": ['商店', '夏莱便利店的相关记录。'],
-    "en": ['Shop', 'Records of the Schale convenience store.'],
-    "kr": ['상점', '샬레 편의점 기록.'],
-    "jp": ['ショップ', 'シャーレのコンビニの記録。'],
-    "tw": ['商店', '夏萊便利商店的相關紀錄。'],
-    "th": ['ร้านค้า', 'บันทึกร้านสะดวกซื้อชาเล่'],
+      key: 788028829,
+      descriptionKey: 2516159857,
+    "cn": ["商店", "夏莱便利店的相关记录。"],
+    "en": ["Shop", "A record of Schale's convenience store business."],
+    "kr": ["상점", "샬레의 편의점에 대한 기록입니다."],
+    "jp": ["ショップ", "シャーレのコンビニについての記録です。"],
+    "tw": ["商店", "夏萊的便利商店相關記錄。"],
+    "th": ["ร้านค้า", "บันทึกร้านค้าของชาเล่ต์"],
   },
   "TimeAttack": {
-    "cn": ['综合战术测试', '综合战术测试相关记录。'],
-    "en": ['Joint Firing Drill', 'Records of Joint Firing Drill.'],
-    "kr": ['종합 전술 시험', '종합 전술 시험 관련 기록.'],
-    "jp": ['総力演習', '総力演習に関する記録。'],
-    "tw": ['綜合戰術測試', '綜合戰術測試相關紀錄。'],
-    "th": ['การทดสอบยุทธวิธี', 'บันทึกการทดสอบยุทธวิธี'],
+      key: 2456776833,
+      descriptionKey: 3654680027,
+    "cn": ["综合战术测试", "综合战术测试相关记录。"],
+    "en": ["Joint Firing Drill", "Joint Firing Drill record."],
+    "kr": ["종합전술시험", "종합전술시험에 대한 기록입니다."],
+    "jp": ["合同火力演習", "合同火力演習に関する記録です。"],
+    "tw": ["綜合戰術考試", "綜合戰術考試相關紀錄。"],
+    "th": ["สอบประมวล", "บันทึกการเข้าสอบประมวล"],
   },
   "Mission": {
-    "cn": ['任务', '步的任务请求相关记录。'],
-    "en": ['Missions', 'Records of requests for missions.'],
-    "kr": ['임무', '임무 요청 관련 기록.'],
-    "jp": ['ミッション', 'ミッション依頼に関する記録。'],
-    "tw": ['任務', '步的任務請求相關紀錄。'],
-    "th": ['ภารกิจ', 'บันทึกคำขอภารกิจ'],
+      key: 4103968358,
+      descriptionKey: 2292652387,
+    "cn": ["任务", "步的任务请求相关记录。"],
+    "en": ["Mission", "Records for tasks requested by Ayumu."],
+    "kr": ["임무", "아유무가 요청한 미션에 대한 기록입니다."],
+    "jp": ["任務", "アユムから要請があったミッションに関する記録です。"],
+    "tw": ["任務", "步的任務請求相關紀錄。"],
+    "th": ["ภารกิจ", "บันทึกเกี่ยวกับภารกิจจากอายูมุ"],
   },
   "MiniEvent": {
-    "cn": ['夏莱总决算与联邦学生会一起', '夏莱总决算与联邦学生会一起的记录。'],
-    "en": ['Schale’s Total War with the General Student Council', 'Records of Schale’s Total War with the General Student Council.'],
-    "kr": ['샬레 총결산과 연방학생회', '샬레 총결산과 연방학생회 관련 기록.'],
-    "jp": ['シャーレの総決算と連邦生徒会', 'シャーレの総決算と連邦生徒会の記録。'],
-    "tw": ['夏萊總決算與聯邦學生會一起', '夏萊總決算與聯邦學生會一起的紀錄。'],
-    "th": ['บทสรุปของชาเล่กับสภานักเรียนกลาง', 'บันทึกบทสรุปของชาเล่กับสภานักเรียนกลาง'],
+      key: 1435341545,
+      descriptionKey: 1011309388,
+    "cn": ["夏莱总决算与联邦学生会一起", "夏莱总决算与联邦学生会一起的记录。"],
+    "en": ["Balancing Schale's Books with the General Student Council", "This is your record from Balancing Schale's Books with the General Student Council."],
+    "kr": ["샬레 총결산 with 총학생회", "샬레 총결산 with 총학생회에 대한 기록입니다."],
+    "jp": ["シャーレの総決算with連邦生徒会", "シャーレの総決算with連邦生徒会についての記録です。"],
+    "tw": ["夏萊總結算with聯邦學生會", "夏萊總結算with聯邦學生會的紀錄。"],
+    "th": ["งบการเงินชาเล่ต์ with องค์การนักเรียน", "บันทึกกิจกรรมงบการเงินชาเล่ต์ with องค์การนักเรียน"],
   },
   "Raid": {
-    "cn": ['大决战', '大决战的记录。'],
-    "en": ['Grand Assault', 'Records of Grand Assault.'],
-    "kr": ['대결전', '대결전 기록.'],
-    "jp": ['大決戦', '大決戦の記録。'],
-    "tw": ['大決戰', '大決戰的紀錄。'],
-    "th": ['การจู่โจมครั้งใหญ่', 'บันทึกการจู่โจมครั้งใหญ่'],
+      key: 1147689634,
+      descriptionKey: 377442009,
+    "cn": ["大决战", "大决战的记录。"],
+    "en": ["Grand Assault", "This is your Grand Assault record."],
+    "kr": ["대결전", "대결전에 대한 기록입니다."],
+    "jp": ["大決戦", "大決戦の記録です。"],
+    "tw": ["大決戰", "大決戰的紀錄。"],
+    "th": ["แกรนด์เรดบอส", "บันทึกการเข้าถล่มแกรนด์เรดบอส"],
   },
   "MultiFloorRaid": {
-    "cn": ['无限制决战', '无限制决战的记录。'],
-    "en": ['Limitless Raid', 'Records of Limitless Raid.'],
-    "kr": ['제약 해제 결전', '제약 해제 결전 기록.'],
-    "jp": ['制約解除決戦', '制約解除決戦の記録。'],
-    "tw": ['無限制決戰', '無限制決戰的紀錄。'],
-    "th": ['ศึกตัดสินไร้ข้อจำกัด', 'บันทึกศึกตัดสินไร้ข้อจำกัด'],
+      key: 1949748179,
+      descriptionKey: 3601185917,
+    "cn": ["制约解除决战", "制约解除决战"],
+    "en": ["Final Restriction Release", "Final Restriction Rls."],
+    "kr": ["제약해제결전", "제약해제결전"],
+    "jp": ["制約解除決戦", "制約解除決戦"],
+    "tw": ["制約解除決戰", "制約解除決戰"],
+    "th": ["ศึกทลายพันธะ", "ศึกทลายพันธะ"],
   },
 };
 
@@ -100,19 +122,19 @@ export const WORK_STORY_EPISODES = {
       "number": 1,
       "title": {
         "cn": "特别委托",
-        "en": "Special Commission Begins",
+        "en": "Let the Commissions Begin",
         "kr": "특별의뢰, 시작합니다.",
-        "jp": "特別依頼、始まります。",
-        "tw": "特別委託，開始了。",
-        "th": "เริ่มภารกิจพิเศษแล้ว"
+        "jp": "特別依頼",
+        "tw": "特殊任務",
+        "th": "คำขอพิเศษ ได้เริ่มขึ้นแล้ว"
       },
       "description": {
         "cn": "联邦学生会干事桃可委托老师处理基沃托斯的一些事件。",
-        "en": "Momoka, an officer of the General Student Council, asks Sensei to resolve various incidents in Kivotos.",
+        "en": "General Student Council officer Momoka asks Sensei to resolve issues in and around Kivotos.",
         "kr": "총학생회의 간부, 모모카가 선생님에게 키보토스의 문젯거리들을 해결해 달라고 의뢰한다.",
-        "jp": "連邦生徒会の幹事モモカが、キヴォトスのさまざまな問題を解決してほしいと先生に依頼する。",
-        "tw": "聯邦學生會幹事桃可委託老師處理基沃托斯的一些事件。",
-        "th": "โมโมกะ เจ้าหน้าที่สภานักเรียนกลาง ขอให้คุณครูช่วยจัดการปัญหาต่าง ๆ ในคิโวทอส"
+        "jp": "連邦生徒会の幹部であるモモカが、先生にキヴォトスで起きている種々の問題を解決してほしいと依頼する。",
+        "tw": "名叫桃香的聯邦學生會的幹部，委託老師解決奇普托斯的難題。",
+        "th": "โมโมกะ สมาชิกบริหารองค์การนักเรียนได้ขอร้องให้คุณครูช่วยแก้ไขปัญหา\nของเหล่านักเรียนในคิโวทอส"
       }
     },
     {
@@ -123,19 +145,19 @@ export const WORK_STORY_EPISODES = {
       "number": 2,
       "title": {
         "cn": "特别委托・信用回收",
-        "en": "Special Commission: Credit Recovery",
+        "en": "Commission: Item Retrieval",
         "kr": "물건 회수 특별의뢰",
         "jp": "特別依頼・クレジット回収",
-        "tw": "特別委託・信用回收",
-        "th": "ภารกิจพิเศษ: กู้คืนเครดิต"
+        "tw": "特殊任務．信用貨幣回收",
+        "th": "ภารกิจพิเศษ รับของขวัญ"
       },
       "description": {
         "cn": "桃可向老师介绍了发生过失踪事件的被封闭的主题公园——【斯兰匹亚】。",
-        "en": "Momoka tells Sensei about Slumpia, a closed theme park where students have gone missing.",
+        "en": "Momoka describes Slumpia in great detail—an abandoned theme park where students have been known to go missing.",
         "kr": "모모카가 학생들이 사라지는 폐쇄된 테마 파크, <슬럼피아>에 대해 설명한다.",
-        "jp": "モモカは、生徒の失踪事件が起きた閉鎖中のテーマパーク「スランピア」について先生に説明する。",
-        "tw": "桃可向老師介紹了發生過失蹤事件的封閉主題樂園——【斯蘭匹亞】。",
-        "th": "โมโมกะเล่าถึงสวนสนุกสลัมเปียที่ปิดตัวลง หลังเกิดเหตุการณ์นักเรียนหายตัวไป"
+        "jp": "生徒たちがそこで姿を消すと噂される、閉鎖されたテーマパーク「スランピア」について、モモカが説明をする。",
+        "tw": "桃香對據傳有學生消失的已封閉主題公園「史林皮亞」進行說明。",
+        "th": "โมโมกะได้เล่าเรื่องเด็กนักเรียนหายตัวไปที่ <สลัมเพีย> สวนสนุกร้าง\nที่ถูกปิดตายให้คุณครูฟัง"
       }
     },
     {
@@ -146,19 +168,19 @@ export const WORK_STORY_EPISODES = {
       "number": 3,
       "title": {
         "cn": "特别委托・据点防御",
-        "en": "Special Commission: Base Defense",
+        "en": "Commission: Base Defense Complete",
         "kr": "거점 방어 특별의뢰",
         "jp": "特別依頼・拠点防衛",
-        "tw": "特別委託・據點防禦",
-        "th": "ภารกิจพิเศษ: ป้องกันฐาน"
+        "tw": "特殊任務．據點防禦",
+        "th": "ภารกิจพิเศษ ป้องกันฐาน"
       },
       "description": {
         "cn": "桃可向老师介绍了因人工智能暴走而变得不受控制的兵工厂。",
-        "en": "Momoka explains the munitions factory that went out of control after its AI ran amok.",
+        "en": "Momoka describes the story of a munitions factory that was shuttered due to its out-of-control AI.",
         "kr": "모모카가 AI가 폭주하여 제어할 수 없게 된 군수공장에 대해 설명한다.",
-        "jp": "モモカは、AIが暴走して制御不能になった軍需工場について先生に説明する。",
-        "tw": "桃可向老師介紹了因人工智慧失控而變得無法控制的兵工廠。",
-        "th": "โมโมกะอธิบายเกี่ยวกับโรงงานอาวุธที่ AI คลุ้มคลั่งจนควบคุมไม่ได้"
+        "jp": "AIが暴走し制御できなくなった軍需工場について、モモカが説明をする。",
+        "tw": "桃香針對因AI暴走而無法控制的軍需工廠進行說明。",
+        "th": "โมโมกะอธิบายเกี่ยวกับเรื่องของโรงงานอาวุธที่ไม่สามารถควบคุมได้\nเนื่องจากเหล่า AI เกิดทำงานผิดปกติจนควบคุมไม่ได้"
       }
     }
   ],
@@ -171,19 +193,19 @@ export const WORK_STORY_EPISODES = {
       "number": 1,
       "title": {
         "cn": "特别委托・悬赏通缉",
-        "en": "Bounty Hunt Briefing",
+        "en": "Let the Arrests Begin",
         "kr": "현상수배, 시작합니다.",
-        "jp": "指名手配、始めます。",
-        "tw": "特別委託・懸賞通緝",
-        "th": "เริ่มภารกิจล่าค่าหัว"
+        "jp": "特別依頼・指名手配",
+        "tw": "特殊任務．懸賞通緝",
+        "th": "ประกาศจับ ได้เริ่มขึ้นแล้ว"
       },
       "description": {
         "cn": "联邦学生会的干事桃可委托老师去抓捕基沃托斯的悬赏通缉犯。",
-        "en": "Momoka, an officer of the General Student Council, asks Sensei to capture Kivotos’s wanted criminals.",
+        "en": "General Student Council officer Momoka asks Sensei to catch wanted felons of Kivotos and take them into custody.",
         "kr": "총학생회의 간부, 모모카가 선생님에게 중범죄를 일으킨 키보토스의 현상수배범들을 잡아달라고 부탁한다.",
-        "jp": "連邦生徒会の幹事モモカが、キヴォトスの重犯罪者である指名手配犯を捕まえてほしいと先生に頼む。",
-        "tw": "聯邦學生會幹事桃可委託老師逮捕基沃托斯的懸賞通緝犯。",
-        "th": "โมโมกะ เจ้าหน้าที่สภานักเรียนกลาง ขอให้คุณครูจับกุมอาชญากรร้ายที่ถูกประกาศจับในคิโวทอส"
+        "jp": "連邦生徒会の幹部であるモモカが、先生に重犯罪を起こしたキヴォトスの指名手配犯たちを捕まえるよう頼む。",
+        "tw": "聯邦學生會的幹部桃香，拜託老師捉住犯下重罪的奇普托斯的懸賞通緝犯。",
+        "th": "โมโมกะ ผู้บริหารขององค์การนักเรียนได้ขอให้คุณครูช่วยจับตัว\nอาชญากรที่เป็นที่ต้องการที่ก่อความไม่สงบขึ้นในคิโวทอส"
       }
     }
   ],
@@ -198,17 +220,17 @@ export const WORK_STORY_EPISODES = {
         "cn": "制造工坊是什么？",
         "en": "What Is the Crafting Chamber?",
         "kr": "크래프트 챔버란?",
-        "jp": "クラフトチェンバーとは？",
-        "tw": "製造工坊是什麼？",
+        "jp": "クラフトチェンバーとは",
+        "tw": "何謂工藝室",
         "th": "คราฟต์แชมเบอร์คืออะไร?"
       },
       "description": {
         "cn": "联邦学生会干事凛向老师介绍了会长留下的【制造工坊】。",
-        "en": "Rin, an officer of the General Student Council, introduces Sensei to the Crafting Chamber left behind by the president.",
+        "en": "Rin, an officer of the General Student Council, introduces Sensei to the Crafting Chamber left behind by the General Student Council president.",
         "kr": "총학생회의 간부, 린이 선생님에게 총학생회장이 남긴 <크래프트 챔버>를 소개한다.",
-        "jp": "連邦生徒会の幹事リンが、会長の残した「クラフトチェンバー」を先生に紹介する。",
-        "tw": "聯邦學生會幹事凜向老師介紹會長留下的【製造工坊】。",
-        "th": "ริน เจ้าหน้าที่สภานักเรียนกลาง แนะนำคราฟต์แชมเบอร์ที่ประธานทิ้งไว้ให้คุณครูรู้จัก"
+        "jp": "連邦生徒会の幹部であるリンが、先生に連邦生徒会長が残した「クラフトチェンバー」を紹介する。",
+        "tw": "聯邦學生會的幹部琳為老師介紹聯邦學生會長留下的「工藝室」。",
+        "th": "ริน สมาชิกบริหารองค์การนักเรียนได้แนะนำห้อง <คราฟต์แชมเบอร์>\nให้กับคุณครู"
       }
     }
   ],
@@ -223,17 +245,17 @@ export const WORK_STORY_EPISODES = {
         "cn": "总力战",
         "en": "Total Assault Mission Briefing",
         "kr": "총력전 임무 브리핑",
-        "jp": "総力戦作戦ブリーフィング",
-        "tw": "總力戰任務簡報",
-        "th": "การบรรยายภารกิจ Total Assault"
+        "jp": "総力戦",
+        "tw": "總力戰",
+        "th": "สรุปภารกิจเรดบอส"
       },
       "description": {
         "cn": "联邦学生会干事凛向老师说明了最近在基沃托斯各处发生的奇异现象。",
-        "en": "Rin explains the strange phenomena occurring throughout Kivotos.",
+        "en": "Rin, an officer of the General Student Council, explains the various strange events and occurrences happening around Kivotos to Sensei.",
         "kr": "총학생회의 간부, 린이 선생님에게 키보토스 곳곳에서 일어나고 있는 기이한 현상에 대해 설명한다.",
-        "jp": "連邦生徒会の幹事リンが、キヴォトス各地で起きている奇妙な現象について先生に説明する。",
-        "tw": "聯邦學生會幹事凜向老師說明最近在基沃托斯各處發生的奇異現象。",
-        "th": "รินอธิบายปรากฏการณ์ประหลาดที่เกิดขึ้นทั่วคิโวทอสให้คุณครูฟัง"
+        "jp": "連邦生徒会の幹部であるリンが、先生にキヴォトスのあちこちで起こっている奇怪な現象について説明する。",
+        "tw": "聯邦學生會的幹部琳向老師說明奇普托斯各地發生的奇異現象。",
+        "th": "ริน สมาชิกบริหารองค์การนักเรียนได้อธิบายถึงปรากฏการณ์ประหลาดที่\nเกิดขึ้นหลายแห่งในเมืองคิโวทอส"
       }
     },
     {
@@ -244,19 +266,19 @@ export const WORK_STORY_EPISODES = {
       "number": 2,
       "title": {
         "cn": "比纳，痛感差异的沉思理解者",
-        "en": "Binah, the Contemplative Understander of Difference",
+        "en": "Binah: The Contemplator of Disparity",
         "kr": "비나, 다름을 통감하는 숙고의 이해자",
-        "jp": "ビナー、違いを痛感する熟考の理解者",
-        "tw": "比納，痛感差異的沉思理解者",
-        "th": "บีนาห์ ผู้เข้าใจความแตกต่างผ่านการใคร่ครวญ"
+        "jp": "ビナー：違いを痛感する静観の理解者",
+        "tw": "薇娜：深感不同的靜觀理解者",
+        "th": "บีนาห์ ผู้ตระหนักรู้แก่นแท้แห่งความแตกต่าง"
       },
       "description": {
         "cn": "身穿黑西装的可疑男子向老师说明了关于十字神名和比纳的事情。",
-        "en": "A suspicious man in a black suit explains Decagrammaton and Binah to Sensei.",
+        "en": "A suspicious-looking man in a black suit describes the Decagrammaton and Binah to Sensei.",
         "kr": "검은 양복을 입은 수상한 사내가 선생님에게 데카그라마톤과 비나에 대해 설명한다.",
-        "jp": "黒服の怪しい男が、デカグラマトンとビナーについて先生に説明する。",
-        "tw": "身穿黑西裝的可疑男子向老師說明十字神名與比納的相關事宜。",
-        "th": "ชายลึกลับในชุดสูทสีดำอธิบายเรื่องเดคากรามาตันและบีนาห์ให้คุณครูฟัง"
+        "jp": "黒いスーツを着た怪しい男が、先生にデカグラマトンとビナーについて語る。",
+        "tw": "身穿黑色西裝的可疑男子，對老師說明有關十字神名和薇娜的事。",
+        "th": "ชายสวมสูทดำที่น่าสงสัยได้เล่าเรื่องของเดคาแกรมมาทอนและบีนาห์\nให้คุณครูฟัง"
       }
     },
     {
@@ -267,19 +289,19 @@ export const WORK_STORY_EPISODES = {
       "number": 3,
       "title": {
         "cn": "切赛德，以慈悲之痛定罪的审判者",
-        "en": "Chesed, the Judge Who Condemns Through Merciful Pain",
+        "en": "Chesed, the Merciful Arbitrator",
         "kr": "헤세드, 자비로운 고통으로 정죄하는 심판자",
-        "jp": "ケセド、慈悲の痛みで断罪する審判者",
-        "tw": "切賽德，以慈悲之痛定罪的審判者",
-        "th": "เชเซด ผู้พิพากษาที่ลงโทษด้วยความเจ็บปวดอันเมตตา"
+        "jp": "ケセド： 慈悲深き苦痛をもって断罪する裁定者",
+        "tw": "赫賽德：以慈悲的痛苦定罪的審判者",
+        "th": "เชเซ็ด ผู้พิพากษาด้วยความทุกข์เปี่ยมการุณ"
       },
       "description": {
         "cn": "身穿黑西装的可疑男子向老师说明与十字神名有关的废墟兵工厂的事情。",
-        "en": "A suspicious man in a black suit tells Sensei about an abandoned munitions factory connected to Decagrammaton.",
+        "en": "A suspicious-looking man in a black suit describes to Sensei the abandoned munitions factory and its relation to the Decagrammaton.",
         "kr": "검은 양복을 입은 수상한 사내가 선생님에게 데카그라마톤과 연관된 폐허의 군수 공장에 대해 설명한다.",
-        "jp": "黒服の怪しい男が、デカグラマトンに関係する廃墟の軍需工場について先生に説明する。",
-        "tw": "身穿黑西裝的可疑男子向老師說明與十字神名有關的廢墟兵工廠。",
-        "th": "ชายลึกลับในชุดสูทสีดำอธิบายเรื่องโรงงานอาวุธร้างที่เกี่ยวข้องกับเดคากรามาตัน"
+        "jp": "黒いスーツを着た怪しい男が、先生にデカグラマトンに関わる廃墟の軍需工場について語る。",
+        "tw": "身穿黑色西裝的可疑男子，對老師說明和十字神名有關聯的軍需工廠廢墟的事。",
+        "th": "ชายสวมสูทดำที่น่าสงสัยได้เล่าเรื่องเกี่ยวกับโรงงานอาวุธที่ถูกทิ้งร้าง\nที่มีความเกี่ยวข้องกับเดคาแกรมมาทอนให้คุณครูฟัง"
       }
     },
     {
@@ -290,19 +312,19 @@ export const WORK_STORY_EPISODES = {
       "number": 4,
       "title": {
         "cn": "喜悦的复制品",
-        "en": "A Copy of Joy",
+        "en": "Replicants of Delight",
         "kr": "환희의 복제",
-        "jp": "歓喜の複製",
-        "tw": "歡愉的複製品",
-        "th": "สำเนาแห่งความปีติ"
+        "jp": "複製された歓喜",
+        "tw": "複製的喜悅",
+        "th": "การคัดลอกความสุข"
       },
       "description": {
         "cn": "巨匠向老师说明了在封闭游乐园发生的奇异现象。",
-        "en": "Maestro explains the strange phenomena occurring at the closed amusement park.",
+        "en": "Maestro describes the bizarre and inexplicable incidents that occur within an abandoned theme park to Sensei.",
         "kr": "마에스트로가 선생님에게 폐쇄된 유원지에서 일어나는 기이한 현상에 대해 설명한다.",
-        "jp": "マエストロが、閉鎖された遊園地で起きている奇妙な現象について先生に説明する。",
-        "tw": "巨匠向老師說明封閉遊樂園發生的奇異現象。",
-        "th": "มาเอสโตรอธิบายปรากฏการณ์ประหลาดที่เกิดขึ้นในสวนสนุกที่ปิดตัวลง"
+        "jp": "「マエストロ」が先生に対し、閉鎖された遊園地で起こる奇怪な現象について説明する。",
+        "tw": "瑪艾斯托洛對老師說明在封鎖的遊樂園發生的奇異現象。",
+        "th": "เมสโตรอธิบายเกี่ยวกับปรากฏการณ์ประหลาดที่เกิดขึ้นที่สวนสนุกร้างให้\nคุณครูฟัง"
       }
     },
     {
@@ -313,19 +335,19 @@ export const WORK_STORY_EPISODES = {
       "number": 5,
       "title": {
         "cn": "太古教义",
-        "en": "Ancient Doctrine",
+        "en": "Ancient Doctrines",
         "kr": "고대의 교의",
-        "jp": "古代の教義",
-        "tw": "古代教義",
-        "th": "หลักคำสอนโบราณ"
+        "jp": "太古の教義",
+        "tw": "太古的教義",
+        "th": "ความรู้โบราณ"
       },
       "description": {
         "cn": "巨匠向老师讲述了数秘会的丰功伟业和关于希罗尼穆斯的故事。",
-        "en": "Maestro tells Sensei about Gematria’s achievements and Hieronymus.",
+        "en": "Maestro explains Hieronymus and the great accomplishments of Gematria to Sensei.",
         "kr": "마에스트로가 선생님에게 게마트리아가 이룬 위업과 예로니무스에 대해 설명한다.",
-        "jp": "マエストロが、ゲマトリアの偉業とヒエロニムスについて先生に語る。",
-        "tw": "巨匠向老師講述數秘會的成就，以及希羅尼穆斯的故事。",
-        "th": "มาเอสโตรเล่าถึงผลงานของเจมาเทรียและเรื่องราวของฮีโรนิมัสให้คุณครูฟัง"
+        "jp": "マエストロは先生に対し、ゲマトリアが作り上げた「ヒエロニムス」について語る。",
+        "tw": "瑪艾斯托洛對老師說明有關蓋瑪特利亞的豐功偉業和耶羅尼姆斯的事。",
+        "th": "เมสโตรอธิบายถึงความสำเร็จอันรุ่งโรจน์ของเกมาเทรียและไฮโรนีมัส"
       }
     },
     {
@@ -336,19 +358,19 @@ export const WORK_STORY_EPISODES = {
       "number": 6,
       "title": {
         "cn": "袭击回转者基地！",
-        "en": "Raid the Kaitenger Hideout!",
+        "en": "Raiding the Kaitenger!",
         "kr": "카이텐져 본거지 습격!",
-        "jp": "カイテンジャー本拠地襲撃！",
-        "tw": "襲擊回轉者基地！",
-        "th": "บุกฐานไคเทนเจอร์!"
+        "jp": "カイテンジャーの本拠地へ向かえ！",
+        "tw": "前往凱坦澤的根據地！",
+        "th": "บุกโจมตีศูนย์บัญชาการไคเทนเจอร์!"
       },
       "description": {
         "cn": "联邦学生会的干事桃可委托老师去粉碎基沃托斯的通缉犯回转者的阴谋。",
-        "en": "Momoka asks Sensei to foil the schemes of the wanted Kaitenger gang in Kivotos.",
+        "en": "Momoka from the General Student Council asks Sensei to destroy the plot of Kivotos' most wanted villains: the Kaitenger.",
         "kr": "총학생회의 간부, 모모카가 선생님에게 키보토스의 지명수배 악당 카이텐져의 음모를 분쇄해달라고 의뢰한다.",
-        "jp": "連邦生徒会の幹事モモカが、キヴォトスの指名手配犯カイテンジャーの陰謀を阻止してほしいと先生に依頼する。",
-        "tw": "聯邦學生會幹事桃可委託老師粉碎基沃托斯通緝犯回轉者的陰謀。",
-        "th": "โมโมกะขอให้คุณครูขัดขวางแผนการของไคเทนเจอร์ แก๊งอาชญากรที่ถูกประกาศจับในคิโวทอส"
+        "jp": "連邦生徒会のモモカから、キヴォトスの指名手配犯である「カイテンジャー」の本拠地へと向かい、計画を阻止してきてほしいと依頼される。",
+        "tw": "聯邦學生會的幹部桃香委託老師前往奇普托斯通緝犯「凱坦澤」的大本營，希望能阻止他們的計畫。",
+        "th": "โมโมกะ สมาชิกบริหารองค์การนักเรียนได้ขอร้องให้คุณครูช่วยทำลาย\nแผนการของจอมวายร้ายไคเทนเจอร์ หนึ่งในคนร้ายที่ถูกขึ้นประกาศจับใน\nคิโวทอส"
       }
     },
     {
@@ -359,19 +381,19 @@ export const WORK_STORY_EPISODES = {
       "number": 7,
       "title": {
         "cn": "符号的世界",
-        "en": "The World of Symbols",
+        "en": "The World of Signs",
         "kr": "기호의 세계",
         "jp": "記号の世界",
-        "tw": "符號的世界",
+        "tw": "記號的世界",
         "th": "โลกแห่งสัญลักษณ์"
       },
       "description": {
-        "cn": "德卡考马尼和戈尔孔特解释了关于城市里发生的奇异现象和【无尽怪谈图书馆】的事。",
-        "en": "Decalcomania and Golconde explain strange events in the city and the Infinite Mystery Library.",
+        "cn": "德卡考马尼和戈尔孔达解释了关于城市里发生的奇异现象和【无尽怪谈图书馆】的事。",
+        "en": "Decalcomania and Golconde explain the strange phenomena happening throughout the city and the Library of Lore.",
         "kr": "데칼코마니와 골콩트가 도시에서 일어나는 기이한 현상과 <괴담의 무한도서관>에 대해 설명한다.",
-        "jp": "デカルコマニーとゴルコンダが、街で起きている奇妙な現象と「怪談の無限図書館」について説明する。",
-        "tw": "德卡考馬尼和戈爾孔達說明城市中的奇異現象與【無盡怪談圖書館】。",
-        "th": "เดคัลโคมาเนียและโกลคอนดาอธิบายเหตุการณ์ประหลาดในเมืองและห้องสมุดเรื่องลึกลับไร้สิ้นสุด"
+        "jp": "デカルコマニーとゴルコンダが、都市で起きる奇怪な現象と「止め処無い奇談の図書館」について説明する。",
+        "tw": "轉印和戈爾孔特說明都市中發生的異常現象以及「無盡怪談圖書館」。",
+        "th": "เดคาโคมาเนียและโกลคอนดาอธิบายถึง <ห้องสมุดอนันต์แห่งเรื่องลึกลับ> และปรากฏการณ์แปลก ๆ ที่เกิดขึ้นในเมือง"
       }
     },
     {
@@ -382,19 +404,19 @@ export const WORK_STORY_EPISODES = {
       "number": 8,
       "title": {
         "cn": "霍德，辉煌所证之荣耀",
-        "en": "Hod, Glory Proven Through Radiance",
+        "en": "Hod: Glory Through Splendor",
         "kr": "호드, 찬란함으로 증거하는 영광",
-        "jp": "ホド、輝きによって証明される栄光",
-        "tw": "霍德，輝煌所證之榮耀",
-        "th": "โฮด เกียรติยศที่พิสูจน์ด้วยประกาย"
+        "jp": "ホド：輝きに証明されし栄光",
+        "tw": "霍德：由光芒證明的榮耀",
+        "th": "HOD เกียรติยศอันประจักษ์ด้วยความรุ่งโรจน์"
       },
       "description": {
         "cn": "黑服向老师介绍十字神名的第8先知【霍德】。",
-        "en": "Black Suit introduces Hod, the eighth prophet of Decagrammaton, to Sensei.",
+        "en": "Black Suit explains exactly what Hod, the eighth prophet of Decagrammaton, is.",
         "kr": "검은 양복이 데카그라마톤의 8번째 예언자 호드에 대해 설명한다.",
-        "jp": "黒服がデカグラマトンの第8の預言者ホドについて先生に説明する。",
-        "tw": "黑服向老師介紹十字神名的第8位先知【霍德】。",
-        "th": "ชายชุดดำแนะนำโฮด ผู้เผยพระวจนะลำดับที่ 8 ของเดคากรามาตันให้คุณครูรู้จัก"
+        "jp": "黒いスーツを着た怪しい男が、先生にデカグラマトンの8番目の預言者「ホド」について語る。",
+        "tw": "黑色西裝人向老師介紹十字神名的第8名預言者「霍德」。",
+        "th": "สูทดำอธิบายเกี่ยวกับผู้เลื่อมใส ลำดับที่ 8 ของเดคาแกรมมาทอน \"HOD\""
       }
     },
     {
@@ -407,17 +429,17 @@ export const WORK_STORY_EPISODES = {
         "cn": "演出必须继续",
         "en": "The Show Must Go On",
         "kr": "쇼는 계속되어야 한다",
-        "jp": "ショーは続けなければならない",
-        "tw": "演出必須繼續",
+        "jp": "The show must go on.",
+        "tw": "The show must go on.",
         "th": "การแสดงต้องดำเนินต่อไป"
       },
       "description": {
         "cn": "德卡考马尼和戈尔孔达对魔术师格兹为什么在没有观众的废弃游乐园独自表演进行了说明。",
-        "en": "Decalcomania and Golconde explain why the magician Goz performs alone at an abandoned amusement park with no audience.",
+        "en": "Decalcomania and Golconde introduce Goz, a magician who performs without an audience at abandoned amusement parks.",
         "kr": "데칼코마니와 골콩트가 관객이 없는 곳에서 퍼포먼스를 벌이는 폐쇄된 유원지의 마술사, 고즈를 설명한다.",
-        "jp": "デカルコマニーとゴルコンダが、観客のいない閉鎖遊園地で一人パフォーマンスを続けるマジシャン、ゴズについて説明する。",
-        "tw": "德卡考馬尼和戈爾孔達解釋魔術師格茲為何在沒有觀眾的廢棄遊樂園獨自表演。",
-        "th": "เดคัลโคมาเนียและโกลคอนดาอธิบายถึงโกซ นักมายากลที่แสดงเพียงลำพังในสวนสนุกร้างไร้ผู้ชม"
+        "jp": "閉鎖された遊園地、観客もいない寂れたその空間でアミューズ・ドールはパフォーマンスを続けている。ゴルコンダとデカルコマニーはその様子に対し、たとえ観客もおらず、観測されない芸術であったとしても「ショーは継続されるべき」であると告げるのだった。",
+        "tw": "轉印和戈爾孔特針對魔術師高茲為什麼在沒有觀眾的廢棄遊樂園獨自表演進行說明。",
+        "th": "ในสวนสนุกร้างผู้คนที่ปิดตัวลง เดคาโคมาเนียกับโกลคอนดากล่าวแนะนำ การแสดงของนักมายากลนามว่า 'GOZ'"
       }
     },
     {
@@ -430,17 +452,17 @@ export const WORK_STORY_EPISODES = {
         "cn": "关于不朽",
         "en": "Discourse on Immortality",
         "kr": "불멸성에 대한 담론",
-        "jp": "不滅性についての談論",
-        "tw": "關於不朽的論述",
-        "th": "บทสนทนาเรื่องความเป็นอมตะ"
+        "jp": "不滅性について",
+        "tw": "關於不朽",
+        "th": "การพูดคุยเกี่ยวกับความเป็นนิรันดร์"
       },
       "description": {
-        "cn": "破损的巨匠与老师探讨了何为艺术的不朽，并介绍了自己的新作品——格里高利。",
-        "en": "The broken Maestro discusses the immortality of art with Sensei and introduces his new creation, Gregorius.",
+        "cn": "破损的巨匠与老师探讨了何为艺术的不朽，并介绍了自己的新作品——格里高利。 ",
+        "en": "A broken Maestro visits Sensei and speaks of the immortality of art. He then tells Sensei of his newly created masterpiece, \"Gregorius\".",
         "kr": "부서진 마에스트로가 선생님에게 찾아와 예술의 불멸성에 대해 이야기한다. 그리고 자신이 새롭게 만들어 낸 작품, 그레고리오에 대해 설명한다.",
-        "jp": "壊れたマエストロが先生を訪ね、芸術の不滅性について語り、新たな作品グレゴリオを紹介する。",
-        "tw": "破損的巨匠與老師探討藝術的不朽，並介紹自己的新作品——格里高利。",
-        "th": "มาเอสโตรที่แตกสลายมาพบคุณครูเพื่อพูดคุยเรื่องความเป็นอมตะของศิลปะ และแนะนำผลงานใหม่ของตน เกรกอริอุส"
+        "jp": "マエストロは先生に対し、ゲマトリアが作り上げた「グレゴリオ」について語る。",
+        "tw": "瑪艾斯托洛對老師講述了蓋瑪特利亞製作的「葛利果」。",
+        "th": "เมสโตรที่แตกสลายมาพบคุณครูและเล่าเรื่องเกี่ยวกับความเป็นนิรันดร์ และอธิบายเกี่ยวกับ 'เกรกอเรียส' ผลงานชิ้นใหม่ของตนให้กับคุณครูฟัง"
       }
     },
     {
@@ -451,19 +473,19 @@ export const WORK_STORY_EPISODES = {
       "number": 11,
       "title": {
         "cn": "袭击海边的凶恶罪犯",
-        "en": "A Heinous Criminal Attacks the Beach",
+        "en": "The Vicious Beachside Caper",
         "kr": "흉악한 범죄자의 해변가 습격",
-        "jp": "凶悪犯の海辺襲撃",
-        "tw": "兇惡罪犯襲擊海濱",
-        "th": "อาชญากรโฉดบุกชายหาด"
+        "jp": "浜辺の襲撃者",
+        "tw": "襲擊海邊的兇惡罪犯",
+        "th": "การบุกโจมตีชายหาดของอาชญากรจอมวายร้าย"
       },
       "description": {
         "cn": "桃可向老师介绍了从基沃托斯矫正所逃脱的囚犯和气垫船风波的情况。",
-        "en": "Momoka tells Sensei about an escaped prisoner from Kivotos Correctional Facility and the hovercraft incident.",
+        "en": "Momoka tells Sensei about an ordeal with a hovercraft and a prisoner who escaped from the Kivotos Corrections Bureau.",
         "kr": "모모카는 선생님에게 키보토스의 교정국을 탈출한 죄수와 호버크래프트 소동에 대해 설명한다.",
-        "jp": "モモカが、キヴォトス矯正局から脱走した囚人とホバークラフト騒動について先生に説明する。",
-        "tw": "桃可向老師介紹從基沃托斯矯正所逃脫的囚犯與氣墊船風波。",
-        "th": "โมโมกะอธิบายเรื่องนักโทษที่หลบหนีจากสถานกักกันคิโวทอสและเหตุวุ่นวายของโฮเวอร์คราฟต์"
+        "jp": "モモカは先生に、キヴォトスの矯正局から脱出した囚人とホバークラフト騒動について説明する。",
+        "tw": "桃香向老師說明了從奇普托斯矯正局脫逃的囚犯和氣墊船騷動的情況。",
+        "th": "โมโมกะอธิบายให้คุณครูฟังเรื่องเหตุวุ่นวายที่เกิดขึ้นจากอาชญากร\nวายร้ายที่แหกคุกออกมาและหนีไปพร้อมกับเรือโฮเวอร์คราฟต์"
       }
     },
     {
@@ -474,19 +496,19 @@ export const WORK_STORY_EPISODES = {
       "number": 12,
       "title": {
         "cn": "未完的怪谈",
-        "en": "The End of an Unfinished Urban Legend",
+        "en": "The Fate of an Unfinished Ghost Story",
         "kr": "매듭짓지 못한 괴담의 말로",
-        "jp": "結末を迎えられなかった怪談",
-        "tw": "未能收尾的怪談結局",
-        "th": "จุดจบของเรื่องลี้ลับที่ยังไม่คลี่คลาย"
+        "jp": "怪談の末路",
+        "tw": "未完的怪談",
+        "th": "เรื่องเล่าของตำนานที่ไร้จุดจบ"
       },
       "description": {
         "cn": "葛叶讲述了关于幻魉百物语和猫鬼黑影的故事。",
-        "en": "Kuzunoha tells Sensei about the Phantom Hundred Tales and the cat demon Kurokage.",
+        "en": "Kuzunoha explains what the Phantom Fables and Myouki Kurokage are.",
         "kr": "쿠즈노하가 환량백물어, 묘귀 쿠로카게에 대해 설명한다.",
-        "jp": "クズノハが幻魎百物語と猫鬼クロカゲについて説明する。",
-        "tw": "葛葉講述幻魎百物語與貓鬼黑影的故事。",
-        "th": "คุซุโนฮะเล่าเรื่องร้อยเรื่องภูตลวงและคุโรคาเงะ ปีศาจแมว"
+        "jp": "クズノハは、幻魎百物語「猫鬼クロカゲ」について語る。",
+        "tw": "葛葉講述著關於幻魎百物語「貓鬼黑影」的事。",
+        "th": "คุซึโนฮะอธิบายเกี่ยวกับเมียวกิ คุโระคาเงะในตำนานร้อยเรื่องราววิญญาณ\nลี้ลับ"
       }
     },
     {
@@ -497,19 +519,19 @@ export const WORK_STORY_EPISODES = {
       "number": 13,
       "title": {
         "cn": "盖布拉：超乎常理的勇猛仲裁者",
-        "en": "Geburah, the Arbiter of Courage Beyond Reason",
+        "en": "Geburah, Ruler of Recklessness",
         "kr": "게부라, 합리를 넘어선 용기의 중재자",
-        "jp": "ゲブラー、理性を超えた勇気の仲裁者",
-        "tw": "蓋布拉：超乎常理的勇猛仲裁者",
-        "th": "เกบูราห์ ผู้ไกล่เกลี่ยความกล้าหาญเหนือเหตุผล"
+        "jp": "ゲブラ：合理を越えた勇猛な仲裁者",
+        "tw": "葛夫拉：超乎常理的勇猛仲裁者",
+        "th": "เกวูราห์ ผู้ตัดสินแห่งความกล้า ผู้อยู่เหนือตรรกะทั้งปวง"
       },
       "description": {
         "cn": "桃香向老师解释极地海域发生的异常现象，并要求尽快恢复明太子味薯片的供应航线。",
-        "en": "Momoka explains anomalies in polar waters and asks Sensei to quickly restore the supply route for pollock-roe-flavored chips.",
+        "en": "Momoka explains the strange phenomenon happening at the arctic ocean and wants Sensei to restore the pollock roe flavor potato chips supply route as soon as possible.",
         "kr": "모모카가 선생님에게 극지 바다에서 일어나고 있는 이상 현상에 대해 설명하고, 명란 맛 감자칩 수급 항로를 하루빨리 복구해 달라고 이야기한다.",
-        "jp": "モモカが極地の海で起きている異常現象を説明し、明太子味のポテトチップスの供給航路を早急に復旧してほしいと頼む。",
-        "tw": "桃可向老師解釋極地海域的異常現象，並要求盡快恢復明太子口味洋芋片的供應航線。",
-        "th": "โมโมกะอธิบายความผิดปกติในทะเลขั้วโลกและขอให้ฟื้นฟูเส้นทางขนส่งมันฝรั่งทอดรสไข่ปลาพอลล็อกโดยเร็ว"
+        "jp": "交通室の仕事で珍しく忙しそうなモモカ。氷海を通る極地航路に正体不明の自律メカが現れ、物流網がめちゃくちゃになってしまい、好物の明太子味のポテチも食べられず困っているらしい。そこで先生は航路復旧のため、彼の自律機械――ゲブラの討伐を依頼されるのだった。",
+        "tw": "桃香向老師解釋極地海域發生的異常現象，並要求盡快恢復明太子味洋芋片的供應航線。",
+        "th": "โมโมกะอธิบายเกี่ยวกับปรากฏการณ์แปลกๆ ที่กำลังเกิดขึ้นในทะเลเขต\nขั้วโลกให้คุณครูฟัง และขอให้คุณครูช่วยในการฟื้นฟูเส้นทางเดินเรือที่ขน\nส่งขนมมันฝรั่งทอดรสไข่ปลาให้โดยเร็ว"
       }
     },
     {
@@ -520,19 +542,19 @@ export const WORK_STORY_EPISODES = {
       "number": 14,
       "title": {
         "cn": "耶索德：掌管基石之力的净化者",
-        "en": "Yesod, the Purifier of the Power Built on Foundations",
+        "en": "Yesod, the Foundation of Purity and Power",
         "kr": "예소드, 기초 위에 올라선 힘의 정화자",
-        "jp": "イェソド、基礎の上に立つ力の浄化者",
-        "tw": "耶索德：掌管基石之力的淨化者",
-        "th": "เยโซด ผู้ชำระล้างพลังที่ตั้งอยู่บนรากฐาน"
+        "jp": "イェソド：礎を御する力の浄化者",
+        "tw": "耶索德：立於基礎之上的力量淨化者",
+        "th": "เยซ็อด รากฐานแห่งความบริสุทธิ์และอำนาจ"
       },
       "description": {
         "cn": "联邦学生会的灰音召唤老师，委托调查出现在无航路海域的金属巨人\"耶索德\"。虽然将挑战危险任务称为\"修行\"，但灰音因忙于事务工作而无法抽身。因此，她拜托老师乘坐据说是神秘协助者准备的运输船前往当地。",
-        "en": "Haine of the General Student Council asks Sensei to investigate the metal giant Yesod that appeared in uncharted waters. Too busy with work to go herself, she asks Sensei to travel there aboard a transport ship prepared by a mysterious helper.",
+        "en": "Haine explains more about the giant structure related to Decagrammaton that suddenly appeared.",
         "kr": "하이네가 선생님에게 데카그라마톤과 연관된, 갑자기 생겨난 거대 구조물에 대해 설명한다.",
-        "jp": "連邦生徒会のハイネが、デカグラマトンに関連して突然現れた巨大構造物について先生に説明する。",
-        "tw": "聯邦學生會的灰音召喚老師，委託調查出現在無航路海域的金屬巨人「耶索德」。她因公務繁忙無法親自前往，於是請老師搭乘神祕協助者準備的運輸船前往當地。",
-        "th": "ฮาอิเนะจากสภานักเรียนกลางขอให้คุณครูสืบสวนยักษ์โลหะเยโซดที่ปรากฏในน่านน้ำไร้เส้นทาง เธอติดงานจึงให้คุณครูเดินทางไปด้วยเรือขนส่งที่ผู้ช่วยลึกลับเตรียมไว้"
+        "jp": "連邦生徒会のハイネは先生を呼び出し、航路のない海に出現した金属の巨人「イェソド」の調査を依頼する。危険な任務に自ら挑戦することを「修行」と語りながらも、ハイネは事務作業に追われており身動きが取れない。そのため、謎の協力者が用意したという輸送船で現地へ向かうよう先生に頼むのだった。",
+        "tw": "灰音向老師解釋與「十字神名」相關、突然出現的巨大結構物。",
+        "th": "ไฮเนะเล่าให้คุณครูฟังเกี่ยวกับสิ่งปลูกสร้างขนาดใหญ่ที่ปรากฏขึ้นอย่าง\nกะทันหัน และดูเหมือนจะมีความเกี่ยวข้องกับเดคาแกรมมาทอน"
       }
     },
     {
@@ -543,19 +565,19 @@ export const WORK_STORY_EPISODES = {
       "number": 15,
       "title": {
         "cn": "深夜与罗亚共度",
-        "en": "A Late-Night Talk with Loa",
+        "en": "Late Night with the Lore",
         "kr": "로어와의 토크쇼",
-        "jp": "ロアとのトークショー",
-        "tw": "與羅亞的深夜談話",
-        "th": "ทอล์กโชว์กับโลอา"
+        "jp": "真夜中はロアと共に",
+        "tw": "與怪談的脫口秀",
+        "th": "รายการทอล์คโชว์กับตำนาน"
       },
       "description": {
         "cn": "《深夜与罗亚共度》是奥威尔的脱口秀节目。今晚将介绍“油桶蟹”。",
-        "en": "Orwell hosts a talk show in his studio and introduces the “drum-can crab” to the audience.",
-        "kr": "오웰이 자신의 스튜디오에서 토크쇼를 진행하며 “드럼통 게”를 청중에게 소개한다.",
-        "jp": "オーウェルが自身のスタジオでトークショーを開き、観客に「ドラム缶ガニ」を紹介する。",
-        "tw": "《深夜與羅亞共度》是奧威爾的脫口秀節目，今晚將介紹「油桶蟹」。",
-        "th": "ออร์เวลล์จัดทอล์กโชว์ในสตูดิโอและแนะนำ “ปูถังเหล็ก” ให้ผู้ชมรู้จัก"
+        "en": "Orwell hosts a talk show in his studio and introduces \"Drumbarka\" to the audience.",
+        "kr": "오웰이 자신의 스튜디오에서 토크쇼를 진행하며 '드럼통 게'를 청중에게 소개한다.",
+        "jp": "『真夜中はロアと共に』それはオーウェルのトークショー。今夜は「ドラム缶ガニ」を紹介する。",
+        "tw": "歐威爾在自己的攝影棚主持著脫口秀，並向觀眾介紹「鐵桶蟹」。",
+        "th": "ออร์เวลล์จัดรายการทอล์กโชว์ในสตูดิโอของตัวเองและแนะนำ\n'ดรัมบาร์กา' ให้ผู้ชมรู้จัก"
       }
     }
   ],
@@ -568,19 +590,19 @@ export const WORK_STORY_EPISODES = {
       "number": 1,
       "title": {
         "cn": "联合战术对抗赛！",
-        "en": "Joint Tactical Challenge!",
+        "en": "Tactical Challenge!",
         "kr": "전술경연 대회!",
-        "jp": "合同戦術対抗戦！",
-        "tw": "聯合戰術對抗賽！",
-        "th": "การแข่งขันยุทธวิธีร่วม!"
+        "jp": "合同戦術対抗戦",
+        "tw": "聯合戰術大賽",
+        "th": "งานประกวดกลยุทธ์สหพันธ์!"
       },
       "description": {
         "cn": "舞作为克罗诺斯的记者，在战术对抗赛开始前采访了老师。",
-        "en": "Mai, a reporter for Kronos School, interviews Sensei before the Tactical Challenge.",
+        "en": "Mai, a reporter from Kronos, interviews Sensei ahead of the Tactical Challenge.",
         "kr": "크로노스 스쿨의 기자, 마이가 전술경연 대회를 앞두고 선생님과 인터뷰를 한다.",
-        "jp": "クロノススクールの記者マイが、戦術対抗戦を前に先生へインタビューする。",
-        "tw": "舞作為克羅諾斯的記者，在戰術對抗賽開始前採訪老師。",
-        "th": "ไม นักข่าวของโรงเรียนโครนอสสัมภาษณ์คุณครูก่อนการแข่งขันยุทธวิธี"
+        "jp": "クロノスの記者であるマイが、合同戦術対抗戦を前に先生へインタビューをする。",
+        "tw": "聯合戰術大賽在即，克洛盧斯的記者麻衣與老師進行訪談。",
+        "th": "นักข่าวประจำโรงเรียนโครโนส มาอิกับคุณครูให้สัมภาษณ์ร่วมกัน\nก่อนการแข่งขันประกวดกลยุทธ์สหพันธ์"
       }
     }
   ],
@@ -593,19 +615,19 @@ export const WORK_STORY_EPISODES = {
       "number": 1,
       "title": {
         "cn": "欢迎来到【天使24】便利店！",
-        "en": "Welcome to Angel 24!",
+        "en": "Welcome to the Angel 24 Convenience Store!",
         "kr": "편의점 <엔젤 24>에 어서 오세요!",
         "jp": "コンビニ「エンジェル24」へようこそ！",
-        "tw": "歡迎來到【天使24】便利商店！",
-        "th": "ยินดีต้อนรับสู่ร้านสะดวกซื้อแองเจิล 24!"
+        "tw": "歡迎光臨「天使24」便利商店！",
+        "th": "ร้าน <เอ็นเจล 24> ยะ...ยินดีต้อนรับค่ะ!"
       },
       "description": {
         "cn": "店里的兼职生空向老师介绍了夏莱的商店。",
-        "en": "Sora, the shop’s part-time worker, explains Schale’s shop to Sensei.",
+        "en": "Sora, a part-time shop worker, explains the shops at Schale.",
         "kr": "상점 알바생인 소라가 샬레에 있는 상점에 대해 설명한다.",
-        "jp": "店員のアルバイト、ソラがシャーレのショップについて先生に説明する。",
-        "tw": "店裡的工讀生空向老師介紹夏萊的商店。",
-        "th": "โซระ พนักงานพาร์ตไทม์ แนะนำร้านค้าของชาเล่ให้คุณครูฟัง"
+        "jp": "アルバイトであるソラが、ショップについて説明する。",
+        "tw": "商店工讀生空對夏萊的商店進行說明。",
+        "th": "โซระที่ทำงานพาร์ทไทม์อยู่ที่ร้านค้าได้อธิบายเกี่ยวกับร้านค้าที่ชาเล่ต์ให้ฟัง"
       }
     }
   ],
@@ -620,17 +642,17 @@ export const WORK_STORY_EPISODES = {
         "cn": "综合战术测试",
         "en": "Joint Firing Drill",
         "kr": "종합전술시험",
-        "jp": "総合戦術試験",
-        "tw": "綜合戰術測試",
-        "th": "การทดสอบยุทธวิธีรวม"
+        "jp": "合同火力演習",
+        "tw": "綜合戰術考試",
+        "th": "สอบประมวล"
       },
       "description": {
         "cn": "桃可对综合战术测试进行了说明。",
         "en": "Momoka explains the Joint Firing Drill.",
         "kr": "모모카가 종합전술시험에 대해 설명한다.",
-        "jp": "モモカが総合戦術試験について説明する。",
-        "tw": "桃可說明了綜合戰術測試。",
-        "th": "โมโมกะอธิบายเกี่ยวกับการทดสอบยุทธวิธีรวม"
+        "jp": "モモカが合同火力演習について説明する。",
+        "tw": "桃香對綜合戰術考試進行說明。",
+        "th": "โมโมกะอธิบายเกี่ยวกับการสอบประมวล"
       }
     }
   ],
@@ -643,19 +665,19 @@ export const WORK_STORY_EPISODES = {
       "number": 1,
       "title": {
         "cn": "众人拾柴火焰高",
-        "en": "Many Hands Make Light Work",
+        "en": "Many a Mickle Makes a Muckle",
         "kr": "백지장도 맞들면 낫다.",
-        "jp": "人手が多ければ仕事もはかどる",
-        "tw": "眾人拾柴火焰高",
-        "th": "หลายแรงช่วยกัน งานย่อมสำเร็จ"
+        "jp": "共存共栄すれば書類もまた軽し？",
+        "tw": "人多好辦事？",
+        "th": "รวมพลังเพื่องานที่เสร็จเร็วขึ้น"
       },
       "description": {
         "cn": "联邦学生会调解室的步请求老师进行协助。",
-        "en": "Ayumu from the General Student Council’s Mediation Office asks Sensei for help.",
+        "en": "Ayumu of the General Student Council asks Sensei to help with some business.",
         "kr": "총학생회의 아유무가 선생님에게 업무 도움을 요청한다.",
-        "jp": "連邦生徒会の調停室に所属するアユムが、先生に仕事の協力を求める。",
-        "tw": "聯邦學生會調解室的步請求老師協助。",
-        "th": "อายูมุจากห้องไกล่เกลี่ยของสภานักเรียนกลางขอความช่วยเหลือจากคุณครู"
+        "jp": "連邦生徒会のアユムと出会った先生は、お互いに協力して手伝いをしていくことに。",
+        "tw": "聯邦學生會的步請求老師協助任務。",
+        "th": "อายูมุจากองค์การนักเรียนขอให้คุณครูช่วยงาน"
       }
     }
   ],
@@ -668,19 +690,19 @@ export const WORK_STORY_EPISODES = {
       "number": 1,
       "title": {
         "cn": "葵的登场",
-        "en": "Aoi Makes Her Entrance",
+        "en": "Aoi's Appearance",
         "kr": "아오이의 등장",
-        "jp": "アオイの登場",
-        "tw": "葵的登場",
-        "th": "การปรากฏตัวของอาโออิ"
+        "jp": "アオイ登場",
+        "tw": "碧的登場",
+        "th": "อาโออิปรากฏตัว"
       },
       "description": {
         "cn": "联邦学生会财务室主任──葵向老师提议一起帮忙处理凛的工作。",
-        "en": "Aoi, head of the General Student Council’s Finance Office, suggests helping Rin with her work.",
+        "en": "Aoi, the General Student Council's chief of finance, asks Sensei to help Rin with her duties.",
         "kr": "총학생회의 재무실장, 아오이가 선생님에게 린의 업무를 함께 도울 것을 제안한다.",
-        "jp": "連邦生徒会の財務室長アオイが、リンの仕事を一緒に手伝おうと先生に提案する。",
-        "tw": "聯邦學生會財務室主任——葵向老師提議一起幫忙處理凜的工作。",
-        "th": "อาโออิ หัวหน้าฝ่ายการเงินของสภานักเรียนกลาง เสนอให้คุณครูช่วยรินจัดการงาน"
+        "jp": "連邦生徒会の財務室長、アオイは先生と共にリンの負担を軽くすべく雑務を一緒にこなすことに――",
+        "tw": "聯邦學生會財務室長──碧向老師提議一起幫忙處理琳的工作。",
+        "th": "หัวหน้าฝ่ายการเงิน อาโออิ ยื่นข้อเสนอให้คุณครูมาช่วยกันทำงานในส่วน\nของรินด้วยกัน"
       }
     }
   ],
@@ -695,17 +717,17 @@ export const WORK_STORY_EPISODES = {
         "cn": "大决战",
         "en": "Grand Assault Mission Briefing",
         "kr": "대결전 임무 브리핑",
-        "jp": "大決戦作戦ブリーフィング",
-        "tw": "大決戰任務簡報",
-        "th": "การบรรยายภารกิจ Grand Assault"
+        "jp": "大決戦",
+        "tw": "大決戰",
+        "th": "สรุปภารกิจแกรนด์เรดบอส"
       },
       "description": {
         "cn": "联邦学生会的凛和步告知老师可以使用作战室，解决各种事件。",
-        "en": "Rin and Ayumu tell Sensei to use the Operations Room to resolve various incidents.",
+        "en": "Rin and Ayumu from the General Student Council ask Sensei to utilize the operation room to solve various cases.",
         "kr": "총학생회의 린과 아유무는 선생님에게 작전실을 활용하여 여러 사건들을 해결할 것을 부탁한다.",
-        "jp": "連邦生徒会のリンとアユムが、作戦室を活用してさまざまな事件を解決してほしいと先生に頼む。",
-        "tw": "聯邦學生會的凜和步告知老師可以使用作戰室解決各種事件。",
-        "th": "รินและอายูมุจากสภานักเรียนกลางขอให้คุณครูใช้ห้องปฏิบัติการเพื่อแก้ไขเหตุการณ์ต่าง ๆ"
+        "jp": "連邦生徒会のリンとアユムは先生に作戦室を使って様々な事件を解決してくれないかとお願いするのだった。",
+        "tw": "聯邦學生會的琳和步拜託老師活用作戰室，幫忙解決各種事件。",
+        "th": "รินกับอายูมุจากองค์การนักเรียนขอให้คุณครูใช้ห้องปฏิบัติการเพื่อจำลอง\nการแก้ไขเหตุการณ์ต่างๆ ที่เกิดขึ้น"
       }
     }
   ],
@@ -718,19 +740,19 @@ export const WORK_STORY_EPISODES = {
       "number": 1,
       "title": {
         "cn": "赛特之怒",
-        "en": "Set’s Wrath",
+        "en": "The Fury of Set",
         "kr": "세트의 분노",
-        "jp": "セトの怒り",
-        "tw": "賽特之怒",
-        "th": "ความพิโรธของเซต"
+        "jp": "セトの憤怒",
+        "tw": "賽特的憤怒",
+        "th": "ความโกรธแค้นของเซ็ต"
       },
       "description": {
         "cn": "地下生活者向老师解释了万神星座之一的“赛特之怒”。",
-        "en": "The Underground Dweller explains Set’s Wrath, one of the Thrones of the Gods, to Sensei.",
+        "en": "The Underground Dweller teaches Sensei about the Fury of Set, one of the Celestial Pantheons.",
         "kr": "지하생활자가 선생님에게 만신의 성좌 중 하나인 세트의 분노에 대해 설명한다.",
-        "jp": "地下生活者が、万神の星座の一つ「セトの怒り」について先生に説明する。",
-        "tw": "地下生活者向老師解釋萬神星座之一的「賽特之怒」。",
-        "th": "ผู้อาศัยใต้ดินอธิบายเรื่องความพิโรธของเซต หนึ่งในกลุ่มดาวแห่งเทพทั้งปวง"
+        "jp": "地下生活者が先生に神々の星座の一つであるセトの憤怒について説明する。",
+        "tw": "地下生活者向老師解釋眾神星座之一：賽特的憤怒。",
+        "th": "ผู้อาศัยอยู่ใต้พิภพอธิบายถึง 'ความโกรธแค้นของเซ็ต' หนึ่งในกลุ่มดาว\nแห่งทวยเทพให้คุณครูฟัง"
       }
     },
     {
@@ -741,19 +763,19 @@ export const WORK_STORY_EPISODES = {
       "number": 2,
       "title": {
         "cn": "霍刻玛：守护王国的古代守护者",
-        "en": "Hokhmah, the Ancient Guardian of the Kingdom",
+        "en": "Chokmah, Realm's Ancient Guardian",
         "kr": "호크마, 왕국을 지키는 고대의 수호자",
-        "jp": "ホクマー、王国を守る古代の守護者",
+        "jp": "コクマー：王国を守りし古代の守護者",
         "tw": "霍刻瑪：守護王國的古代守護者",
-        "th": "ฮ็อกมาห์ ผู้พิทักษ์โบราณแห่งราชอาณาจักร"
+        "th": "ชอกมาห์ ผู้พิทักษ์แห่งบรรพกาล ผู้ปกป้องอาณาจักร"
       },
       "description": {
-        "cn": "凛向老师说明极圈的火山发生的异常现象，并表示这与十字神名有所关联。",
-        "en": "Rin explains the anomaly at a polar volcano and its connection to Decagrammaton.",
+        "cn": "琳向老师说明极圈的火山发生的异常现象，并表示这与十字神名有所关联。",
+        "en": "Rin explains to Sensei the strange, Decagrammaton-related phenomenon occurring in the remote volcano.",
         "kr": "린이 선생님에게 데카그라마톤과 연관된, 극지방의 화산에서 일어나고 있는 이상 현상에 대해 설명한다.",
-        "jp": "リンが、デカグラマトンに関連する極地の火山で起きている異常現象について先生に説明する。",
-        "tw": "凜向老師說明極圈火山發生的異常現象，並指出這與十字神名有關。",
-        "th": "รินอธิบายความผิดปกติที่ภูเขาไฟแถบขั้วโลกและความเชื่อมโยงกับเดคากรามาตันให้คุณครูฟัง"
+        "jp": "キヴォトス極地の火山にて異常現象が発生した。どうやらデカグラマトンと関係があるようで、リンが説明をしてくれる。",
+        "tw": "琳向老師說明極圈的火山發生的異常現象，並表示這與十字神名有所關聯。",
+        "th": "รินอธิบายเกี่ยวกับปรากฏการณ์ผิดปกติที่เกิดขึ้นในภูเขาไฟในเขตขั้วโลก\nให้คุณครูฟัง ซึ่งปรากฏการณ์นี้มีความเกี่ยวข้องกับเดคาแกรมมาทอน"
       }
     },
     {
@@ -764,19 +786,19 @@ export const WORK_STORY_EPISODES = {
       "number": 3,
       "title": {
         "cn": "提法瑞特，称颂苦难的美丽赎罪者",
-        "en": "Tiphereth, the Beautiful Atoner Who Honors Suffering",
+        "en": "Tiphareth, Atoner of Beauty, Honoring the Hardship",
         "kr": "티페레트, 고난을 기리는 아름다움의 속죄자",
-        "jp": "ティファレト、苦難を讃える美しき贖罪者",
-        "tw": "提法瑞特，稱頌苦難的美麗贖罪者",
-        "th": "ทิฟาเรต ผู้ไถ่บาปแห่งความงามที่ยกย่องความทุกข์ยาก"
+        "jp": "ティファレト：苦難称える美しき贖罪者",
+        "tw": "提法瑞特，頌揚苦難的美之贖罪者",
+        "th": "ทิฟาเร็ธ ผู้ไถ่บาปแห่งความงามอันทุกข์ทน"
       },
       "description": {
         "cn": "碧向老师说明与十字神名相关的极地种子保管库中，正在发生的异常现象。",
-        "en": "Aoi explains the anomaly at a tundra seed vault and its connection to Decagrammaton.",
+        "en": "Aoi explains to Sensei the strange, Decagrammaton-related phenomenon occurring in the tundra region seed vault.",
         "kr": "아오이가 선생님에게 데카그라마톤과 연관된, 툰드라 지역의 종자 보관소에서 일어나고 있는 이상 현상에 대해 설명한다.",
-        "jp": "アオイが、デカグラマトンに関連するツンドラ地域の種子保管庫で起きている異常現象について先生に説明する。",
-        "tw": "碧向老師說明極地種子保管庫發生的異常現象，並指出其與十字神名有關。",
-        "th": "อาโออิอธิบายความผิดปกติในคลังเก็บเมล็ดพันธุ์เขตทุนดรา ซึ่งเกี่ยวข้องกับเดคากรามาตัน"
+        "jp": "凍原地帯で、ある建造物が発見されたと語るアオイ。そこは元々レッドウィンター連邦学園の種子貯蔵庫だったが、現在では放棄されている場所だ。しかし、施設からは高度なAIから断続的に謎の文章を交えた救難信号が発せられているなど、明らかに不審な点が多い――調査依頼を受けた先生は、一路現地へと向かう。",
+        "tw": "碧向老師說明與十字神名相關的極地種子保管庫中，正在發生的異常現象。",
+        "th": "อาโออิอธิบายปรากฏการณ์แปลกๆ เกี่ยวกับเดคาแกรมมาทอนที่กำลังเกิด\nขึ้นในคลังเก็บเมล็ดพันธุ์ในเขตทุนดราให้คุณครูฟัง"
       }
     }
   ]
@@ -785,142 +807,159 @@ export const WORK_STORY_EPISODES = {
 export const WORK_STORY_EPISODE_SELECTION_TITLES = {
   "MultiFloorRaid": {
     "1": {
+      "key": 3013588104,
       "cn": "制约解除决战 - 赛特之怒",
-      "en": "Limitless Raid - Set's Wrath",
-      "kr": "제약 해제 결전 - 세트의 분노",
-      "jp": "制約解除決戦 - セトの怒り",
-      "tw": "無限制決戰 - 賽特之怒",
-      "th": "ศึกตัดสินไร้ข้อจำกัด - ความพิโรธของเซต"
+      "en": "Final Restriction Rls. - The Fury of Set",
+      "kr": "제약해제결전 - 세트의 분노",
+      "jp": "制約解除決戦　-　セトの憤怒",
+      "tw": "制約解除決戰 - 賽特的憤怒",
+      "th": "ศึกทลายพันธะ - ความโกรธแค้นของเซ็ต"
     },
     "2": {
+      "key": 2066459655,
       "cn": "制约解除决战 - 霍刻玛",
-      "en": "Limitless Raid - Hokhmah",
-      "kr": "제약 해제 결전 - 호크마",
-      "jp": "制約解除決戦 - ホクマー",
-      "tw": "無限制決戰 - 霍刻瑪",
-      "th": "ศึกตัดสินไร้ข้อจำกัด - โฮกมาห์"
+      "en": "Final Restriction Release - Chokmah",
+      "kr": "제약해제결전 - 호크마",
+      "jp": "制約解除決戦　-　コクマー",
+      "tw": "制約解除決戰 - 霍刻瑪",
+      "th": "ศึกทลายพันธะ - ชอกมาห์"
     },
     "3": {
+      "key": 3922001264,
       "cn": "制约解除决战 - 提法瑞特",
-      "en": "Limitless Raid - Tiphereth",
-      "kr": "제약 해제 결전 - 티페레트",
-      "jp": "制約解除決戦 - ティファレト",
-      "tw": "無限制決戰 - 提法瑞特",
-      "th": "ศึกตัดสินไร้ข้อจำกัด - ทิฟาเรต"
+      "en": "Final Restriction Release - Tiphareth",
+      "kr": "제약해제결전 - 티페레트",
+      "jp": "制約解除決戦　-　ティファレト",
+      "tw": "制約解除決戰 - 提法瑞特",
+      "th": "ศึกทลายพันธะ - ทิฟาเร็ธ"
     }
   },
   "EliminateRaid": {
     "2": {
+      "key": 50298786,
       "cn": "总力战 - 比纳",
       "en": "Total Assault - Binah",
       "kr": "총력전 - 비나",
-      "jp": "総力戦 - ビナー",
-      "tw": "總力戰 - 比納",
-      "th": "การจู่โจมรวม - บีนาห์"
+      "jp": "総力戦　-　ビナー",
+      "tw": "總力戰 - 薇娜",
+      "th": "เรดบอส - บีนาห์"
     },
     "3": {
+      "key": 95384975,
       "cn": "总力战 - 切赛德",
       "en": "Total Assault - Chesed",
-      "kr": "총력전 - 케세드",
-      "jp": "総力戦 - ケセド",
-      "tw": "總力戰 - 切賽德",
-      "th": "การจู่โจมรวม - เชเซด"
+      "kr": "총력전 - 헤세드",
+      "jp": "総力戦　-　ケセド",
+      "tw": "總力戰 - 赫賽德",
+      "th": "เรดบอส - เชเซ็ด"
     },
     "4": {
+      "key": 2246833932,
       "cn": "总力战 - 白&黑",
       "en": "Total Assault - Shiro & Kuro",
       "kr": "총력전 - 시로&쿠로",
-      "jp": "総力戦 - シロ＆クロ",
-      "tw": "總力戰 - 白＆黑",
-      "th": "การจู่โจมรวม - ชิโระและคุโระ"
+      "jp": "総力戦　-　シロ&クロ",
+      "tw": "總力戰 - 白&黑",
+      "th": "เรดบอส - ชิโระ&คุโระ"
     },
     "5": {
+      "key": 2862182184,
       "cn": "总力战 - 希罗尼穆斯",
       "en": "Total Assault - Hieronymus",
       "kr": "총력전 - 예로니무스",
-      "jp": "総力戦 - ヒエロニムス",
-      "tw": "總力戰 - 希羅尼穆斯",
-      "th": "การจู่โจมรวม - เฮียโรนิมัส"
+      "jp": "総力戦　-　ヒエロニムス",
+      "tw": "總力戰 - 耶羅尼姆斯",
+      "th": "เรดบอส - ไฮโรนีมัส"
     },
     "6": {
+      "key": 3016528495,
       "cn": "总力战 - 回转FX Mk.0",
-      "en": "Total Assault - Kaiten FX Mk.0",
-      "kr": "총력전 - 카이텐 FX Mk.0",
-      "jp": "総力戦 - KAITEN FX Mk.0",
-      "tw": "總力戰 - 回轉FX Mk.0",
-      "th": "การจู่โจมรวม - ไคเทน FX Mk.0"
+      "en": "Total Assault - KAITEN FX Mk.0",
+      "kr": "총력전 - KAITEN FX Mk.0",
+      "jp": "総力戦　-　KAITEN FX Mk.0",
+      "tw": "總力戰 - KAITEN FX Mk.0",
+      "th": "เรดบอส - KAITEN FX Mk.0"
     },
     "7": {
+      "key": 3890659850,
       "cn": "总力战 - 佩洛洛斯拉",
-      "en": "Total Assault - Perorozilla",
+      "en": "Total Assault - Perorodzilla",
       "kr": "총력전 - 페로로지라",
-      "jp": "総力戦 - ペロロジラ",
-      "tw": "總力戰 - 佩洛洛斯拉",
-      "th": "การจู่โจมรวม - เพโรโรซิลลา"
+      "jp": "総力戦　-　ペロロジラ",
+      "tw": "總力戰 - 佩洛洛吉拉",
+      "th": "เรดบอส - เพโรโร่ซิลล่า"
     },
     "8": {
+      "key": 3436135448,
       "cn": "总力战 - 霍德",
       "en": "Total Assault - Hod",
       "kr": "총력전 - 호드",
-      "jp": "総力戦 - ホド",
+      "jp": "総力戦　-　ホド",
       "tw": "總力戰 - 霍德",
-      "th": "การจู่โจมรวม - โฮด"
+      "th": "เรดบอส - HOD"
     },
     "9": {
+      "key": 2193059293,
       "cn": "总力战 - 格兹",
       "en": "Total Assault - Goz",
       "kr": "총력전 - 고즈",
-      "jp": "総力戦 - ゴズ",
-      "tw": "總力戰 - 格茲",
-      "th": "การจู่โจมรวม - โกซ"
+      "jp": "総力戦　-　ゴズ",
+      "tw": "總力戰 - 高茲",
+      "th": "เรดบอส - GOZ"
     },
     "10": {
+      "key": 2905296138,
       "cn": "总力战 - 格里高利",
       "en": "Total Assault - Gregorius",
-      "kr": "총력전 - 그레고리우스",
-      "jp": "総力戦 - グレゴリオ",
-      "tw": "總力戰 - 格里高利",
-      "th": "การจู่โจมรวม - เกรกอเรียส"
+      "kr": "총력전 - 그레고리오",
+      "jp": "総力戦　-　グレゴリオ",
+      "tw": "總力戰 - 葛利果",
+      "th": "เรดบอส - เกรกอเรียส"
     },
     "11": {
+      "key": 1920296123,
       "cn": "总力战 - 气垫船",
       "en": "Total Assault - Hovercraft",
       "kr": "총력전 - 호버크래프트",
-      "jp": "総力戦 - ホバークラフト",
+      "jp": "総力戦　-　ホバークラフト",
       "tw": "總力戰 - 氣墊船",
-      "th": "การจู่โจมรวม - โฮเวอร์คราฟต์"
+      "th": "เรดบอส - เรือโฮเวอร์คราฟต์"
     },
     "12": {
+      "key": 2912598141,
       "cn": "总力战 - 猫鬼黑影",
-      "en": "Total Assault - Kurokage",
-      "kr": "총력전 - 쿠로카게",
-      "jp": "総力戦 - クロカゲ",
+      "en": "Total Assault: Myouki Kurokage",
+      "kr": "총력전 - 묘귀 쿠로카게",
+      "jp": "総力戦　-　猫鬼クロカゲ",
       "tw": "總力戰 - 貓鬼黑影",
-      "th": "การจู่โจมรวม - คุโระคาเงะ"
+      "th": "เรดบอส - วิญญาณวิปริต คุโระคาเงะ"
     },
     "13": {
+      "key": 1923638615,
       "cn": "总力战 - 盖布拉",
       "en": "Total Assault - Geburah",
       "kr": "총력전 - 게부라",
-      "jp": "総力戦 - ゲブラー",
-      "tw": "總力戰 - 蓋布拉",
-      "th": "การจู่โจมรวม - เกบูราห์"
+      "jp": "総力戦　-　ゲブラ",
+      "tw": "總力戰 - 葛夫拉",
+      "th": "เรดบอส - เกวูราห์"
     },
     "14": {
+      "key": 3358760731,
       "cn": "总力战 - 耶索德",
       "en": "Total Assault - Yesod",
       "kr": "총력전 - 예소드",
-      "jp": "総力戦 - イェソド",
+      "jp": "総力戦　-　イェソド",
       "tw": "總力戰 - 耶索德",
-      "th": "การจู่โจมรวม - เยโซด"
+      "th": "เรดบอส - เยซ็อด"
     },
     "15": {
+      "key": 2786483191,
       "cn": "总力战 - 铁桶蟹",
-      "en": "Total Assault - Drum Can Crab",
+      "en": "Total Assault - Drumbarka",
       "kr": "총력전 - 드럼통 게",
-      "jp": "総力戦 - ドラム缶ガニ",
+      "jp": "総力戦　-　ドラム缶ガニ",
       "tw": "總力戰 - 鐵桶蟹",
-      "th": "การจู่โจมรวม - ปูถังเหล็ก"
+      "th": "เรดบอส - ดรัมบาร์กา"
     }
   }
 };
