@@ -70,7 +70,7 @@ export function App({ active = true } = {}) {
       return;
     }
     try {
-      const response = await fetch(url, { cache: "no-store" });
+      const response = await fetch(url, { cache: "default" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       if (!data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(data.content) || data.content.length === 0) throw new Error("INVALID_STORY_DATA");
@@ -789,7 +789,10 @@ export function App({ active = true } = {}) {
         language={({ cn: "Cn", en: "En", jp: "Jp", tw: "Tw", kr: "Kr", th: "Th" })[language] || "Cn"}
         voiceLanguage={voiceLanguage}
         userName={userName}
-        storySummary={{ chapterName: playingStorySelection.episode?.title || playingStorySelection.story?.title || "剧情", summary: playingStorySelection.episode?.description || `${playingStorySelection.episode?.title || playingStorySelection.story?.title || "剧情"}。` }}
+        storySummary={{
+          chapterName: playingStorySelection.episode?.segments?.[playingStorySelection.groupIndex]?.title || playingStorySelection.episode?.title || playingStorySelection.story?.title || "剧情",
+          summary: playingStorySelection.episode?.segments?.[playingStorySelection.groupIndex]?.description || playingStorySelection.episode?.description || `${playingStorySelection.episode?.title || playingStorySelection.story?.title || "剧情"}。`
+        }}
         startFullScreen={false}
         useMp3={false}
         usePC={false}

@@ -19,8 +19,8 @@ export function StoryInfoModal({ story, episode, language = "cn", onClose, onEnt
   if (!story || !episode) return null;
 
   const episodeNumber = String(episode.number ?? episode.id ?? 1).padStart(2, "0");
-  const episodeTitle = replaceUserNameText(episode.title || story.title, userName);
-  const episodeDescription = replaceUserNameText(episode.description || t.storyRewardsComplete, userName);
+  const episodeTitle = replaceUserNameText(episode.previewTitle || episode.title || story.title, userName);
+  const episodeDescription = replaceUserNameText(episode.previewDescription || episode.description || t.storyRewardsComplete, userName);
 
   return <div className="story-info-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose?.(); }}>
     <section className="story-info-modal" role="dialog" aria-modal="true" aria-labelledby="story-info-title">

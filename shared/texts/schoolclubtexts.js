@@ -32,7 +32,7 @@ export const SCHOOL_CLUB_TEXTS = {
         EmptyClub: { Cn: "无", Tw: "無", Kr: "없음", Jp: "なし", En: "None", Th: "ไม่มี", Key: 405798397,},
         Endanbou: { Cn: "炼丹研究会", Tw: "鍊丹術研究會", Kr: "연단방", Jp: "錬丹術研究会", En: "Eastern Alchemy Society", Th: "ชมรมวิจัยศาสตร์การปรุงยา", Key: 221007527},
         Engineer: { Cn: "工程部", Tw: "工程師部", Kr: "엔지니어부", Jp: "エンジニア部", En: "Engineering Department", Th: "ชมรมวิศวกรรม", Key: 3688098515,},
-        FoodService: { Cn: "供餐部", Tw: "供給部", Kr: "급양부", Jp: "給食部", En: "School Lunch Club", Th: "ชมรมโภชนาการ", Key: 512921459},
+        FoodService: { Cn: "供餐部", Tw: "供餐部", Kr: "급식부", Jp: "급식부", En: "School Lunch Club", Th: "ชมรมโภชนาการ", Key: 51292145},
         FoxSquad: { Cn: "FOX小队", Tw: "FOX小隊", Kr: "FOX 소대", Jp: "FOX小隊", En: "FOX Squad", Th: "กองทหาร FOX", Key: 2824074772},
         FreeTradeCartel: { Cn: "特殊交易部（第5宿舍402号室）", Tw: "特殊交易部（第5宿402號室）", Kr: "특수교역부 (5동 402호)", Jp: "特殊交易部（第5寮402号室）", En: "Free Trade Cartel (Dormitory 5, Unit 402)", Th: "ชมรมการค้าพิเศษ (หอพัก 5 ห้อง 402)", Key: 1795651544},
         FreightLogisticsDepartment: { Cn: "货物输送管理部", Tw: "貨物輸送管理部", Kr: "화물운송관리부", Jp: "貨物輸送管理部", En: "Freight Logistics Department", Th: "ฝ่ายบริหารการขนส่งสินค้า", Key: 3872876038},

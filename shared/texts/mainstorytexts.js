@@ -712,7 +712,8 @@ export const MAIN_STORY_CHAPTER_TEXTS = [
         volumeId: "prologue",
         number: 1,
         titleKey: 3346945928,
-        descriptionKey: 3633491622
+        descriptionKey: 3633491622,
+        imageFile: "Prologue_Chapter_1_1.png"
     },
     {
         id: "main-1-chapter-1",
@@ -852,7 +853,8 @@ export const MAIN_STORY_CHAPTER_TEXTS = [
         volumeId: "series2-prologue",
         number: 1,
         titleKey: 496060893,
-        descriptionKey: 232608798
+        descriptionKey: 232608798,
+        imageFile: "Prologue_Chapter_Series2_1_1.png"
     },
     {
         id: "series2-0-chapter-1",
@@ -935,40 +937,40 @@ export const MAIN_STORY_CHAPTER_TEXTS = [
 
 export const MAIN_STORY_UI_TEXTS = {
     pageTitle: {
-        Key: null,
-        Cn: "主线剧情",
-        En: "Main Story",
-        Kr: "메인 스토리",
-        Jp: "メインストーリー",
-        Tw: "主線劇情",
-        Th: "เนื้อเรื่องหลัก"
+        Key: 1601314,
+        Kr: "스토리",
+        Jp: "ストーリー",
+        Cn: "故事",
+        Th: "เนื้อเรื่อง",
+        Tw: "劇情",
+        En: "Story"
     },
     secondPartSwitch: {
         Key: 2157192222,
-        Cn: "前往第2部",
-        En: "Move to Act 2",
         Kr: "2부로 이동",
         Jp: "第2部へ移動",
+        Cn: "前往第2部",
+        Th: "ไปยังพาร์ท 2",
         Tw: "移動至第2部",
-        Th: "ไปยังพาร์ท 2"
+        En: "Move to Act 2"
     },
     firstPartSwitch: {
-        Key: null,
-        Cn: "返回第一部",
-        En: "Back to Part 1",
-        Kr: "1부로 돌아가기",
-        Jp: "第1部へ戻る",
-        Tw: "返回第一部",
-        Th: "กลับไปยังเนื้อเรื่องหลักภาค 1"
+        Key: 4026544090,
+        Kr: "1부로 이동",
+        Jp: "第1部へ移動",
+        Cn: "前往第1部",
+        Th: "ไปยังพาร์ท 1",
+        Tw: "移動至第1部",
+        En: "Move to Act 1"
     },
     otherStories: {
-        Key: null,
-        Cn: "其他的故事",
-        En: "Other Stories",
-        Kr: "다른 스토리",
-        Jp: "その他のストーリー",
-        Tw: "其他的故事",
-        Th: "เรื่องราวอื่น ๆ"
+        Key: 867896875,
+        Kr: "메인 스토리로 이동",
+        Jp: "他のストーリーへ",
+        Cn: "前往主线故事",
+        Th: "ไปยังเนื้อเรื่องหลัก",
+        Tw: "前往主線劇情",
+        En: "Go to Main Story"
     },
     finalChapter: {
         Key: 642044304,
@@ -977,7 +979,7 @@ export const MAIN_STORY_UI_TEXTS = {
         Cn: "最终篇",
         En: "Final Ep.",
         Tw: "最終篇",
-        Th: "องก์สุดท้าย",
+        Th: "องก์สุดท้าย"
     },
     episodeClear: {
         Key: 44085752,
@@ -986,7 +988,7 @@ export const MAIN_STORY_UI_TEXTS = {
         Cn: "完成章节",
         En: "Clear Episode",
         Tw: "完成章節",
-        Th: "เคลียร์เนื้อเรื่องบท",
+        Th: "เคลียร์เนื้อเรื่องบท"
     },
     chapterSuffix: {
         Key: 3126885030,
@@ -995,7 +997,7 @@ export const MAIN_STORY_UI_TEXTS = {
         Cn: "章",
         En: "Card(s)",
         Tw: "章",
-        Th: "ใบ",
+        Th: "ใบ"
     }
 };
 
@@ -1361,4 +1363,194 @@ export const FINAL_VOLUME_CHAPTER_1_EPISODE_DESCRIPTION_TEXTS = [
         En: "When communications are finally restored, Sensei's cell phone receives hundreds of simultaneous missed messages. There's barely a moment's respite before an ominous final warning rings out from someone calling themselves Francis.",
         Tw: "通訊網終於恢復，老師的手機同時出現了數百封的未讀取訊息。連片刻的喘息時間都沒有，突然響起了令人不舒服的警告聲，從一個名為法蘭西斯的人口中聽見了最後的宣告。",
         Th: "เครือข่ายสื่อสารกลับมาใช้งานได้ในที่สุด มีข้อความมิสคอลหลายร้อยข้อ\nความเข้ามาที่โทรศัพท์คุณครู มีเสียงเตือนที่ชวนอึดอัดดังมาจากที่ไหนสัก\nแห่งแบบไม่ทันตั้งตัว จับได้เพียงประโยคสุดท้ายว่ามาจากคนที่ชื่อฟรานซิส",}
+];
+
+
+export const PROLOGUE_EPISODE_TITLE_TEXTS = [
+    {
+        "Key": 2063358844,
+        "Kr": "프롤로그 1",
+        "Jp": "プロローグ（１）",
+        "Cn": "序章 1",
+        "Th": "บทเริ่มต้น 1",
+        "Tw": "序幕（１）",
+        "En": "Prologue 1"
+    },
+    {
+        "Key": 3927454269,
+        "Kr": "프롤로그 2",
+        "Jp": "プロローグ（２）",
+        "Cn": "序章 2",
+        "Th": "บทเริ่มต้น 2",
+        "Tw": "序幕（２）",
+        "En": "Prologue 2"
+    }
+];
+
+export const PROLOGUE_EPISODE_DESCRIPTION_TEXTS = [
+    {
+        "Key": 1058709048,
+        "Kr": "기묘한 내용의 꿈으로부터 깨어난 직후, 선생님은 총학생회의 간부인 나나가미 린으로부터 총학생회장이 사라졌다는 소식을 전해 듣는다. 총학생회장의 실종으로 인해 학원도시 키보토스는 혼란에 휩싸이게 되고, 이 혼란을 해결하기 위해 선생님은 학생회 임원들과 함께 샬레 동아리실로 향한다.",
+        "Jp": "奇妙な夢から目覚めた[USERNAME]先生は、連邦生徒会の幹部である七神リンから、連邦生徒会長がいなくなったということを聞かされる。連邦生徒会長の失踪により、現在ここ学園都市キヴォトスは混乱に包まれているのだという。この混乱を解決するため、[USERNAME]先生は生徒会の役員たちと共にシャーレの部室へと向かった。",
+        "Cn": "从奇妙的梦境中醒来之后，[USERNAME]老师从联邦学生会干事七神凛那里收到了会长失踪的消息。会长失踪后，联合都市基沃托斯顿时陷入了混乱。为了平息这番混乱，[USERNAME]老师和学生会的干事们一起动身前往夏莱活动室。",
+        "Th": "หลังจากตื่นขึ้นมาจากฝันประหลาด คุณครูก็ได้ฟังข่าวจากนานากามิ ริน\nที่เป็นสมาชิกบริหารองค์การนักเรียนเรื่องที่ประธานองค์การนักเรียนหายตัวไป\nเนื่องจากประธานองค์การหายตัวไป เมืองแห่งการศึกษาคิโวทอสจึงเกิด\nความโกลาหลขึ้น และเพื่อแก้ไขสิ่งที่เกิดขึ้น คุณครูกับองค์การนักเรียนจึง\nมุ่งหน้าไปยังห้องชมรมชาเล่ต์",
+        "Tw": "從莫名其妙的夢中醒來之後，老師從聯邦學生會的幹部七神琳那裡聽到聯邦學生會長消失的消息。由於聯邦學生會長失蹤，學園都市奇普托斯陷入混亂。為了解決這場混亂，老師和學生會的幹部一同前往夏萊社團室。",
+        "En": "Sensei wakes from a bizarre dream and learns from Nanagami Rin that the General Student Council president is missing. The Academy City, Kivotos, is in chaos. Sensei heads to Schale to try to resolve the situation."
+    },
+    {
+        "Key": 1471825002,
+        "Kr": "선생님의 지휘 아래 학생들은 수월하게 전투를 수행하며 샬레의 동아리실로 향한다.",
+        "Jp": "[USERNAME]先生の指揮の元、生徒たちは戦闘を行いつつ、シャーレの部室へと向かう。",
+        "Cn": "在[USERNAME]老师的指挥下，战斗十分顺利，大家逐渐接近夏莱活动室。",
+        "Th": "ภายใต้การสั่งการของคุณครู เหล่านักเรียนสามารถต่อสู้ได้อย่างราบรื่น\nและมุ่งหน้ามารวมตัวที่ห้องชมรมชาเล่ต์",
+        "Tw": "在老師的指揮下，學生們輕鬆完成戰鬥後前往夏萊的社團室。",
+        "En": "Under Sensei's direction, the students breeze through combat and advance toward the Schale club room."
+    },
+    {
+        "Key": 1661247484,
+        "Kr": "린은 이번 소요 사태의 주동자가 백귀야행 학원 출신의 와카모라는 사실을 밝혀내고, 그녀가 교정국에서 탈옥한 위험한 학생이라며 선생님에게 주의를 준다.",
+        "Jp": "リンは、今回の暴動の主導者が百鬼夜行連合学院出身のワカモという生徒であることを突き止め、矯正局から脱獄した危険な生徒だと[USERNAME]先生に警告をする。",
+        "Cn": "凛发现引起这场骚乱的主谋是来自百鬼夜行的若藻，并提醒[USERNAME]老师她是从矫正所逃出来的危险人物。",
+        "Th": "รินตรวจสอบพบว่าผู้ที่ก่อความไม่สงบในครั้งนี้คือ วาคาโมะ\nนักเรียนจากสหพันธ์เฮียกคิยาโค เธอได้เตือนคุณครูว่าวาคาโมะ\nเป็นคนอันตรายที่หลบหนีออกมาจากสำนักควบคุม",
+        "Tw": "琳查明這場騷亂的主謀是百鬼夜行學園出身的若藻，並且指出她是從矯正局潛逃的危險學生，要老師多加警戒。",
+        "En": "Rin discovers the incident was instigated by someone named Wakamo from Hyakkiyako. She warns Sensei that the student in question is a dangerous convict that escaped from the Corrections Bureau."
+    },
+    {
+        "Key": 1938490976,
+        "Kr": "샬레 동아리실이 위치한 건물까지 도달한 일행 앞에 갑자기 순항 전차가 등장한다.",
+        "Jp": "シャーレの部室がある建物の前にたどり着いた一同の前に、突如として巡航戦車が現れる。",
+        "Cn": "一行人抵达了夏莱活动室所在的建筑前面，这时巡航坦克突然出现在大家面前。",
+        "Th": "ทันทีที่เหล่านักเรียนมาถึงอาคารที่ตั้งของชมรมชาเล่ต์\nจู่ๆ ก็มีรถถังร่อนลงมาจอดที่หน้าของพวกเธอ",
+        "Tw": "一行人抵達夏萊社團室所在的大樓，此時巡航戰車突然出現在他們面前。",
+        "En": "The group finally arrives at the Schale club room, when suddenly, they are confronted by a Crusader Tank."
+    },
+    {
+        "Key": 516426802,
+        "Kr": "선생님과 학생들이 전차와 싸우는 동안 와카모는 샬레 동아리실이 위치한 건물 안으로 잠입한다.",
+        "Jp": "[USERNAME]先生と生徒たちが戦車と戦っている間、ワカモはシャーレの部室がある建物へと侵入し……。",
+        "Cn": "趁[USERNAME]老师和大家与坦克战斗的时候，若藻悄悄潜入了夏莱活动室所在的建筑内部。",
+        "Th": "ในขณะที่คุณครูกับนักเรียนคนอื่นๆ กำลังต่อสู้กับรถถัง\nวาคาโมะก็แอบเข้าไปในอาคารที่ตั้งของชมรมชาเล่ต์",
+        "Tw": "在老師與學生和戰車交鋒的時候，若藻入侵夏萊社團室所在的大樓。",
+        "En": "While the students and Sensei are busy with the tank, Wakamo infiltrates the building the Schale club room is in."
+    },
+    {
+        "Key": 1897585705,
+        "Kr": "건물 지하에서 선생님과 마주친 와카모는 얼굴을 붉히며 도망치고, 뒤늦게 도착한 린은 선생님에게 총학생회장이 남긴 물건, <싯딤의 상자>를 건넨다.",
+        "Jp": "建物の地下で[USERNAME]先生と出くわしたワカモは、どういうわけか顔を真っ赤にして逃げてしまった。遅れて到着したリンが、[USERNAME]先生に連邦生徒会長が残した「シッテムの箱」を手渡す。",
+        "Cn": "在建筑地下与[USERNAME]老师相遇的若藻红着脸逃走了，随后抵达的凛将会长留下的【什亭之匣】交给了[USERNAME]老师。",
+        "Th": "วาคาโมะได้พบกับคุณครูที่ชั้นใต้ดินของอาคาร เธอวิ่งหนีไปพร้อมกับ\nใบหน้าที่แดงก่ำ จากนั้นไม่นานรินก็มาพบคุณครูและยื่น <กล่องแห่งซิสดิม>\nที่ประธานองค์การนักเรียนทิ้งเอาไว้ให้กับคุณครู",
+        "Tw": "在大樓地下遇到老師的若藻紅著臉逃走了。晚到一步的琳把聯邦學生會長留下的物品「希迪姆的箱子」交給老師。",
+        "En": "Upon encountering Sensei in the basement, Wakamo turns beet-red and flees. Arriving late, Rin hands the Shittim Chest, left behind by the General Student Council president, to Sensei."
+    },
+    {
+        "Key": 3773339621,
+        "Kr": "선생님과 학생들이 소요 사태의 리더인 와카모와 마주친다.",
+        "Jp": "一同は暴動のリーダーであるワカモと遭遇する。",
+        "Cn": "一行人遇到了骚乱的主谋若藻。",
+        "Th": "คุณครูและเหล่านักเรียน ได้เผชิญหน้ากับวาคาโมะ หัวหน้าของผู้ก่อ\nความโกลาหล",
+        "Tw": "老師和學生們遇到帶頭引起騷亂的若藻。",
+        "En": "Sensei and the students come face-to-face with Wakamo, who incited the entire incident."
+    },
+    {
+        "Key": 4155740391,
+        "Kr": "전투 중 갑자기 와카모는 도망을 치지만, 선생님과 학생들은 그녀를 쫓는 대신 샬레 동아리실을 탈환하기 위해 계속 건물로 향한다.",
+        "Jp": "戦闘中に突然ワカモが逃げてしまったものの、一同は彼女を追うことは諦め、シャーレの部室を奪還するために引き続きシャーレの建物内へと向かう。",
+        "Cn": "战斗时若藻突然逃走，但大家并没有去追她，而是为了夺回夏莱活动室继续向建筑物前进。",
+        "Th": "ระหว่างที่ต่อสู้กันอยู่จู่ๆ วาคาโมะก็วิ่งหนีไป คุณครูและกลุ่มนักเรียน\nคนอื่นๆ ไม่ได้ไล่ตามเธอไป แต่พวกเขากลับมุ่งหน้าไปที่ห้องชมรม\nชาเล่ต์เพื่อยึดที่มั่นคืนมาแทน",
+        "Tw": "雖然若藻在戰鬥中突然逃跑，但老師和學生們沒有追擊，而是為了奪回夏萊社團室而繼續朝大樓前進。",
+        "En": "Wakamo suddenly runs away mid-battle, but rather than giving chase, Sensei and the students push to retake the Schale club room."
+    },
+    {
+        "Key": 536907202,
+        "Kr": "싯딤의 상자를 기동한 선생님은 비서 담당 아로나와 만나 생텀타워의 제어권을 무사히 회수한다. 린은 이어서 샬레의 동아리실을 소개해주고, 선생님은 <연방수사 동아리 샬레>의 공식적인 첫 업무를 개시한다.",
+        "Jp": "シッテムの箱を起動するとそこからアロナという少女が現れ、彼女の助けを得てサンクトゥムタワーの制御権は無事回収することができた。その後リンからシャーレの部室を案内してもらい、あらためて「連邦捜査部シャーレ」の先生として、仕事を始めることになる。",
+        "Cn": "老师启动什亭之匣后结识了助理阿罗娜，顺利回收了圣所之塔的控制权。接着凛给老师介绍了夏莱活动室，而老师也正式开始了自己在【联邦搜查社 夏莱】的工作。",
+        "Th": "คุณครูที่เปิดใช้งานกล่องแห่งซิสดิมได้พบกับอะโรน่าที่รับหน้าที่เป็น\nเลขานุการ และเข้ายึดแซงค์ทัมทาวเวอร์คืนมาได้อย่างปลอดภัย\nหลังจากนั้นรินจึงพาคุณครูสำรวจห้องชมรมของชาเล่ต์ และคุณครูก็ได้\nเริ่มภารกิจแรกของ <ชมรมสืบสวนกลางชาเล่ต์> อย่างเป็นทางการ",
+        "Tw": "老師啟動希迪姆的箱子後和秘書彩奈碰面，順利收回深淵之塔的控制權。琳接著介紹夏萊的社團室，而老師則開始<聯邦搜查社團夏萊>的第一個正式任務。",
+        "En": "After activating the Shittim Chest, Sensei meets secretary Arona and regains control of Sanctum Tower. Rin then presents the Schale club room, and Sensei puts the first mission of the Schale Federal Investigation Club into action."
+    }
+];
+
+export const PROLOGUE_EPISODE_SEGMENT_TITLE_TEXTS = [
+    {
+        "Key": 1190451628,
+        "Kr": "프롤로그",
+        "Jp": "プロローグ",
+        "Cn": "序章",
+        "Th": "บทเริ่มต้น",
+        "Tw": "序幕",
+        "En": "Prologue"
+    },
+    {
+        "Key": 2669596529,
+        "Kr": "프롤로그",
+        "Jp": "プロローグ",
+        "Cn": "序章",
+        "Th": "บทเริ่มต้น",
+        "Tw": "序幕",
+        "En": "Prologue"
+    },
+    {
+        "Key": 89362963,
+        "Kr": "프롤로그",
+        "Jp": "プロローグ",
+        "Cn": "序章",
+        "Th": "บทเริ่มต้น",
+        "Tw": "序幕",
+        "En": "Prologue"
+    },
+    {
+        "Key": 737161669,
+        "Kr": "프롤로그",
+        "Jp": "プロローグ",
+        "Cn": "序章",
+        "Th": "บทเริ่มต้น",
+        "Tw": "序幕",
+        "En": "Prologue"
+    },
+    {
+        "Key": 2421559898,
+        "Kr": "프롤로그",
+        "Jp": "プロローグ",
+        "Cn": "序章",
+        "Th": "บทเริ่มต้น",
+        "Tw": "序幕",
+        "En": "Prologue"
+    },
+    {
+        "Key": 369258066,
+        "Kr": "프롤로그",
+        "Jp": "プロローグ",
+        "Cn": "序章",
+        "Th": "บทเริ่มต้น",
+        "Tw": "序幕",
+        "En": "Prologue"
+    },
+    {
+        "Key": 3240627074,
+        "Kr": "프롤로그",
+        "Jp": "プロローグ",
+        "Cn": "序章",
+        "Th": "บทเริ่มต้น",
+        "Tw": "序幕",
+        "En": "Prologue"
+    },
+    {
+        "Key": 1964993858,
+        "Kr": "프롤로그",
+        "Jp": "プロローグ",
+        "Cn": "序章",
+        "Th": "บทเริ่มต้น",
+        "Tw": "序幕",
+        "En": "Prologue"
+    },
+    {
+        "Key": 2720876549,
+        "Kr": "프롤로그",
+        "Jp": "プロローグ",
+        "Cn": "序章",
+        "Th": "บทเริ่มต้น",
+        "Tw": "序幕",
+        "En": "Prologue"
+    }
 ];

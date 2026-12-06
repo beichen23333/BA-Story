@@ -1,13 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { getFinalStoryVolume, getMainStoryVolumes } from "../stories/MainStories.js";
+import { getFinalStoryVolume, getMainStoryVolumes, getFinalVolumeChapters, getFinalVolumeChapter1Episodes, getPrologueEpisodes } from "../stories/MainStories.js";
 import { MAIN_STORY_UI_TEXTS } from "../../shared/texts/mainstorytexts.js";
 import { MAIN_STORY_RESOURCES } from "../../shared/utils.ts";
 import { MainStoryVolumeCard } from "./MainStoryVolumeCard.jsx";
 import { MainStoryChapterPanel } from "./MainStoryChapterPanel.jsx";
-import { FinalVolumeChapterStoryPanel } from "./FinalVolumeChapterStoryPanel.jsx";
+import { MainStoryChapterDetailPanel } from "./MainStoryChapterDetailPanel.jsx";
 import { isVerticalDominantGesture } from "../utils/storyScroll.js";
-import { getFinalVolumeChapters } from "../stories/FinalVolumeStories.js";
 import "../styles/main-story.css";
 
 export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartOne, onClickSound, onEpisodeEnter, onFinalSceneChange, runBlackoutTransition, series = 1 }) {
@@ -26,6 +25,8 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
     const [selectedChapterId, setSelectedChapterId] = useState(seriesId === 2 ? "series2-prologue-chapter-1" : "main-1-chapter-3");
     const [selectedFinalChapterId, setSelectedFinalChapterId] = useState("final-chapter-1");
     const [isFinalChapterPage, setIsFinalChapterPage] = useState(false);
+    const [isPrologueChapterPage, setIsPrologueChapterPage] = useState(false);
+    const [selectedPrologueChapterId, setSelectedPrologueChapterId] = useState("prologue-chapter-1");
     const [isFinalPage, setIsFinalPage] = useState(false);
     const [isFinalExiting, setIsFinalExiting] = useState(false);
     const [mainContentVisible, setMainContentVisible] = useState(true);
@@ -38,9 +39,12 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
     const lastVolumeLeft = volumes.length ? 6.5 + Math.floor(lastVolumeIndex / 2) * 45 + (lastVolumeIndex % 2) * 27 : 0;
     const selectedVolume = volumes.find((volume) => volume.id === selectedVolumeId) || volumes[1] || volumes[0];
     const finalChapterDetails = useMemo(() => getFinalVolumeChapters(language), [language]);
+    const finalChapterEpisodes = useMemo(() => getFinalVolumeChapter1Episodes(language), [language]);
+    const prologueEpisodes = useMemo(() => getPrologueEpisodes(language), [language]);
     const selectedFinalChapter = finalChapterDetails.find((chapter) => chapter.id === selectedFinalChapterId) || finalChapterDetails[0];
+    const selectedPrologueChapter = volumes.find((volume) => volume.id === "prologue")?.chapters.find((chapter) => chapter.id === selectedPrologueChapterId);
     const ui = MAIN_STORY_UI_TEXTS;
-    const localeKey = language === "kr" ? "Kr" : language === "cn" || language === "jp" ? "Jp" : null;
+    const localeKey = ({ cn: "Cn", en: "En", kr: "Kr", jp: "Jp", tw: "Tw", th: "Th" })[language] || "Cn";
 
     useEffect(() => () => {
         if (finalReturnTimerRef.current) window.clearTimeout(finalReturnTimerRef.current);
@@ -98,6 +102,19 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
         else closePage();
     };
 
+    const handlePrologueChapterOpen = (chapter) => {
+        if (chapter?.id) setSelectedPrologueChapterId(chapter.id);
+        const openPage = () => setIsPrologueChapterPage(true);
+        if (runBlackoutTransition) runBlackoutTransition(openPage);
+        else openPage();
+    };
+
+    const handlePrologueChapterBack = () => {
+        const closePage = () => setIsPrologueChapterPage(false);
+        if (runBlackoutTransition) runBlackoutTransition(closePage);
+        else closePage();
+    };
+
     const handleFinalBack = () => {
         onClickSound?.();
         setIsFinalChapterPage(false);
@@ -124,10 +141,10 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
             className={`main-story-scene ${isFinalPage ? "is-final-story" : ""} ${isFinalExiting ? "is-final-exiting" : ""}`}
             style={{ backgroundImage: `url("${MAIN_STORY_RESOURCES.sceneBackground()}")` }}
         >
-            <button className="main-story-back-button story-list-back-button" type="button" onClick={isFinalChapterPage ? handleFinalChapterBack : onBack} aria-label={backLabel}>
+            <button className="main-story-back-button story-list-back-button" type="button" onClick={isFinalChapterPage ? handleFinalChapterBack : isPrologueChapterPage ? handlePrologueChapterBack : onBack} aria-label={backLabel}>
                 <ArrowLeft size={36} strokeWidth={2.4} />
             </button>
-            {(!isFinalPage || isFinalExiting) && <div className={`main-story-normal-content ${hasReturnedFromFinal ? "is-returning" : ""} ${mainContentVisible ? "is-visible" : ""}`}>
+            {(!isFinalPage || isFinalExiting) && !isPrologueChapterPage && <div className={`main-story-normal-content ${hasReturnedFromFinal ? "is-returning" : ""} ${mainContentVisible ? "is-visible" : ""}`}>
                 <div className="main-story-grid-overlay" aria-hidden="true" />
                 <div className="main-story-light-overlay" aria-hidden="true" />
                 <div className="main-story-rail" ref={railRef} onWheel={handleRailWheel}>
@@ -155,6 +172,7 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
                     language={language}
                     selectedChapterId={selectedChapterId}
                     onChapterSelect={handleChapterSelect}
+                    onChapterOpen={selectedVolume.id === "prologue" ? handlePrologueChapterOpen : undefined}
                     onClickSound={onClickSound}
                     onFinalChapterClick={seriesId === 1 ? handleFinalVolumeOpen : undefined}
                     showFinalChapter={seriesId === 1}
@@ -187,15 +205,24 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
                         />
                     </div>
                 </>}
-                {isFinalChapterPage && selectedFinalChapter && <FinalVolumeChapterStoryPanel
+                {isFinalChapterPage && selectedFinalChapter && <MainStoryChapterDetailPanel
                     chapter={selectedFinalChapter}
                     chapters={finalChapterDetails}
+                    episodes={selectedFinalChapter.id === "final-chapter-1" ? finalChapterEpisodes : []}
                     language={language}
                     onChapterChange={(chapter) => setSelectedFinalChapterId(chapter.id)}
                     onEpisodeEnter={onEpisodeEnter}
                     onClickSound={onClickSound}
                 />}
             </>}
+            {isPrologueChapterPage && selectedPrologueChapter && <MainStoryChapterDetailPanel
+                chapter={selectedPrologueChapter}
+                episodes={prologueEpisodes}
+                language={language}
+                onEpisodeEnter={onEpisodeEnter}
+                onClickSound={onClickSound}
+                showChapterNumber={false}
+            />}
         </section>
     );
 }

@@ -6,7 +6,7 @@ import { useStoryCardTouch } from "../hooks/useStoryCardTouch.js";
 
 export function MainStoryChapterPanel({ volume, language, selectedChapterId, onChapterSelect, onClickSound, onFinalChapterClick, onChapterOpen, showFinalChapter = true, showChapterDescription = false, className = "" }) {
     const ui = MAIN_STORY_UI_TEXTS;
-    const localeKey = language === "kr" ? "Kr" : language === "cn" || language === "jp" ? "Jp" : null;
+    const localeKey = ({ cn: "Cn", en: "En", kr: "Kr", jp: "Jp", tw: "Tw", th: "Th" })[language] || "Cn";
     const heading = volume.title;
     const selectedChapter = volume.chapters.find((chapter) => chapter.id === selectedChapterId) || volume.chapters[0];
     const { trigger, isBouncing } = useStoryCardTouch((chapter) => { onChapterSelect?.(chapter); onChapterOpen?.(chapter); }, onClickSound);
@@ -33,7 +33,7 @@ export function MainStoryChapterPanel({ volume, language, selectedChapterId, onC
                                 onClick={() => trigger(chapter)}
                                 aria-pressed={selectedChapterId === chapter.id}
                             >
-                                <span className="main-story-chapter-number">{chapter.number}{localeKey ? ui.chapterSuffix[localeKey] : ""}</span>
+                                <span className="main-story-chapter-number">{chapter.number}{ui.chapterSuffix[localeKey] || ui.chapterSuffix.Cn}</span>
                                 <span className="main-story-chapter-title">{chapter.displayTitle}</span>
                             </button>
                         </div>
@@ -43,7 +43,7 @@ export function MainStoryChapterPanel({ volume, language, selectedChapterId, onC
             </aside>
             {showFinalChapter && <button className={`main-story-final-chapter ${isFinalChapterBouncing(volume) ? "story-list-card-bounce" : ""}`} type="button" onClick={() => triggerFinalChapter(volume)} aria-label={ui.finalChapter[localeKey] || "Final"}>
                 <img src={MAIN_STORY_RESOURCES.finalChapterButton()} alt="" loading="lazy" decoding="async" draggable="false" />
-                <span className="main-story-final-chapter-title">{localeKey ? ui.finalChapter[localeKey] : "Final"}</span>
+                <span className="main-story-final-chapter-title">{ui.finalChapter[localeKey] || ui.finalChapter.Cn}</span>
             </button>}
         </>
     );

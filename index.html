@@ -15,6 +15,11 @@
         document.write('<script src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"><\/script>');
       }
     </script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => console.warn("资源缓存初始化失败：", error));
+      }
+    </script>
     <link rel="icon" href="/favicon.ico" />
   </head>
   <body>

@@ -1,5 +1,5 @@
 import React from "react";
-import { getFinalVolumeChapters } from "../stories/FinalVolumeStories.js";
+import { getFinalVolumeChapters } from "../stories/MainStories.js";
 import { getPublicAssetUrl, MAIN_STORY_RESOURCES } from "../../shared/utils.ts";
 import { useStoryCardTouch } from "../hooks/useStoryCardTouch.js";
 
@@ -12,7 +12,7 @@ export function FinalVolumeChapterSelectPanel({ language = "cn", selectedChapter
     const orderedChapters = [...chapters].reverse();
     return <section className="main-story-final-chapter-select" aria-label="Final volume chapters">
         <div className="main-story-final-chapter-art-wrap">
-            <img key={selectedChapter.id} className="main-story-final-chapter-art" src={MAIN_STORY_RESOURCES.finalChapterImage(selectedChapter.imageFile)} alt="" loading="lazy" decoding="async" draggable="false" />
+            <img key={selectedChapter.id} className="main-story-final-chapter-art" src={MAIN_STORY_RESOURCES.chapterImage(selectedChapter.imageFile)} alt="" loading="lazy" decoding="async" draggable="false" />
             <div className="main-story-final-chapter-art-shade" aria-hidden="true" />
         </div>
         <div className="main-story-final-chapter-copy" aria-live="polite">
