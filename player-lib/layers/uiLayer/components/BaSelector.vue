@@ -269,7 +269,7 @@ function parseTextEffect(_text: Text) {
           no-repeat;
       padding: 0.5em 1em;
       color: #344a6e;
-      font-family: "StoryRemoteFont", "BA-Story-Font", "Resource Han Rounded CN Bold", "Resource Han Rounded CN Heavy",
+      font-family: "StoryLocalFont", "BA-Story-Font", "Resource Han Rounded CN Bold", "Resource Han Rounded CN Heavy",
         "Resource Han Rounded CN", "Source Han Rounded CN", "Source Han Rounded SC",
         "Gen Jyuu Gothic Bold", "Gen Jyuu Gothic", "Resource Han Rounded CN Medium",
         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,

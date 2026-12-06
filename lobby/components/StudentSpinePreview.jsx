@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Application } from "pixi.js";
+import { LoadingNowAnimation } from "./LoadingNowAnimation";
 import { loadCharacterSpineForPreview } from "../../player-lib/index.ts";
 import { Character_Initial_Pivot_Proportion, calcCharacterYAndScale } from "../../player-lib/layers/characterLayer/index.ts";
 import { hasAnimation } from "../../shared/utils.ts";
@@ -72,5 +73,6 @@ export function StudentSpinePreview({ resourceName, label, t }) {
     return <div className="affinity-student-spine-wrap" aria-label={label}>
         <div className="affinity-student-spine-canvas" ref={containerRef} />
         {loadState !== "loaded" && <div className="affinity-student-spine-status" role={loadState === "error" ? "alert" : "status"}>{loadState === "error" ? t.affinityLoadFailed : t.affinityLoading}</div>}
+        {loadState === "loading" && <LoadingNowAnimation className="loading-now-corner" />}
     </div>;
 }

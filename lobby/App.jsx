@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { Howler } from "howler";
 import { TEXT } from "../shared/texts.js";
-import { LANGUAGE_HTML_MAP, dataUrl, getResourcesUrl, loadResources } from "../shared/utils.ts";
+import { LANGUAGE_HTML_MAP, MAIN_STORY_RESOURCES, dataUrl, fetchCachedJsonWithRetry, getResourcesUrl, loadResources } from "../shared/utils.ts";
 import { useOrientation } from "./hooks/useOrientation";
 import { useClickEffect } from "./hooks/useClickEffect";
 import { Header } from "./components/Header";
@@ -11,7 +11,7 @@ import { MAIN_STORY_UI_TEXTS } from "../shared/texts/mainstorytexts.js";
 import { StoryCard } from "./components/StoryCard";
 import { ArchivePanel } from "./components/ArchivePanel";
 import { AffinityStoryPanel } from "./components/AffinityStoryPanel";
-import { getCostumeCollectionBackgroundUrl } from "./stories/AffinityStories.ts";
+import { getCostumeCollectionBackgroundUrl, loadCostumeExcel } from "./stories/AffinityStories.ts";
 import { AffinityStudentStoryPanel } from "./components/AffinityStudentStoryPanel";
 import { WORK_STORY_PAGES_BY_PAGE } from "./stories/WorkStories.js";
 import { EVENT_STORY_PAGES_BY_PAGE } from "./stories/EventStories.js";
@@ -23,6 +23,36 @@ import { CLUB_STORY_PAGES } from "./stories/ClubStories.js";
 import { MINI_STORY_PAGES } from "./stories/MiniStories.js";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import StoryPlayer from "./components/StoryPlayerHost";
+import { LoadingNowAnimation } from "./components/LoadingNowAnimation";
+import { preloadImageResource } from "./utils/preloadResource.ts";
+import { loadCharacterSpineForPreview } from "../player-lib/index.ts";
+
+// 启动和切换界面语言时，按需加载 public/font 中对应的本地字体。
+const LOCAL_LANGUAGE_FONTS = { cn: "FZLanTingYuanS-B-GB.otf", en: "NotoSansTC-Bold.otf", kr: "NotoSansTC-Bold.otf", jp: "ShinMGoUpr-DeBold.otf", tw: "FZLanTYK_ZhongCu.TTF", th: "NotoSansTC-Bold.otf" };
+let languageFontRequestId = 0;
+function clearLocalStoryFont() {
+  if (typeof document === "undefined") return;
+  if (document.fonts) for (const face of Array.from(document.fonts)) if (face.family === "StoryLocalFont") document.fonts.delete(face);
+  document.documentElement.classList.remove("local-font-loaded");
+}
+async function loadLocalLanguageFont(language) {
+  const requestId = ++languageFontRequestId;
+  const filename = LOCAL_LANGUAGE_FONTS[language] || "";
+  if (!filename) { clearLocalStoryFont(); return; }
+  if (typeof document === "undefined" || typeof FontFace === "undefined" || !document.fonts) return;
+  const fontUrl = new URL(`./font/${filename}`, document.baseURI).href;
+  try {
+    const loadedFace = await new FontFace("StoryLocalFont", `url("${fontUrl}")`, { display: "swap" }).load();
+    if (requestId !== languageFontRequestId) return;
+    clearLocalStoryFont();
+    document.fonts.add(loadedFace);
+    document.documentElement.classList.add("local-font-loaded");
+  } catch (error) {
+    if (requestId !== languageFontRequestId) return;
+    clearLocalStoryFont();
+    console.warn(`[本地字体加载失败] ${language}: ${fontUrl}`, error);
+  }
+}
 
 export function App({ active = true } = {}) {
   const [activeMain, setActiveMain] = useState(1);
@@ -70,12 +100,11 @@ export function App({ active = true } = {}) {
       return;
     }
     try {
-      const response = await fetch(url, { cache: "default" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
+      const data = await fetchCachedJsonWithRetry(url, `${groupId}.json`);
       if (!data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(data.content) || data.content.length === 0) throw new Error("INVALID_STORY_DATA");
       if (requestId !== storyLoadRequestRef.current) return;
       setLoadedStoryData(data);
+      setPlayerResourcesLoading(true);
       setPlayerReplayKey(0);
       setPlayingStorySelection({ story, episode, groupIndex, groupCount: groupIds.length });
     } catch (error) {
@@ -83,6 +112,7 @@ export function App({ active = true } = {}) {
         const messages = TEXT[language] || TEXT.cn;
         const detail = error?.message === "INVALID_STORY_DATA" ? messages.storyLoadInvalidData : (error?.message || messages.storyLoadInvalidData);
         setStoryLoadError(messages.storyLoadFailed.replace("{groupId}", String(groupId)).replace("{error}", detail));
+        setPlayerResourcesLoading(false);
         if (pendingPlayerSegmentTransitionRef.current) window.dispatchEvent(new CustomEvent("ba-story-player-segment-ready"));
       }
     } finally {
@@ -90,6 +120,9 @@ export function App({ active = true } = {}) {
     }
   };
   const [resourcesReady, setResourcesReady] = useState(false);
+  const [mainResourcesLoaded, setMainResourcesLoaded] = useState(false);
+  const [fontReady, setFontReady] = useState(false);
+  const [playerResourcesLoading, setPlayerResourcesLoading] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingComplete, setLoadingComplete] = useState(false);
   const [loadingAvatarIndex, setLoadingAvatarIndex] = useState(0);
@@ -116,6 +149,7 @@ export function App({ active = true } = {}) {
   const playingStorySelectionRef = useRef(null);
   playingStorySelectionRef.current = playingStorySelection;
   const pendingPlayerSegmentTransitionRef = useRef(false);
+  const [playerSegmentTransition, setPlayerSegmentTransition] = useState(false);
   const [isFinalVolumeScene, setIsFinalVolumeScene] = useState(false);
   const [loadedStoryData, setLoadedStoryData] = useState(null);
   const [storyLoading, setStoryLoading] = useState(false);
@@ -128,12 +162,14 @@ export function App({ active = true } = {}) {
   const affinityStudentTransitionLock = useRef(false);
   const [storyTransitionPending, setStoryTransitionPending] = useState(false);
   const [blackout, setBlackout] = useState("");
+  const [scenePreloading, setScenePreloading] = useState(false);
   const [storyPageIndex, setStoryPageIndex] = useState(0);
   const [affinityPageCount, setAffinityPageCount] = useState(1);
   const [flipPhase, setFlipPhase] = useState("");
   const [flipDirection, setFlipDirection] = useState("next");
   const pageFlipTimer = useRef(null);
   const sceneTransitionTimer = useRef(null);
+  const blackoutTransitionTokenRef = useRef(0);
   const storyPlayerExitTimerRef = useRef(null);
   const storyPlayerExitLockRef = useRef(false);
   const playerVisualTransitionRef = useRef(false);
@@ -156,6 +192,7 @@ export function App({ active = true } = {}) {
     const handleSegmentReady = () => {
       if (!pendingPlayerSegmentTransitionRef.current) return;
       pendingPlayerSegmentTransitionRef.current = false;
+      setPlayerSegmentTransition(false);
       fadeOutPlayerCover();
     };
     const handleStoryPlayerExit = (event) => {
@@ -171,22 +208,26 @@ export function App({ active = true } = {}) {
       const hasNextSegment = Boolean(!skipRemainingSegments && currentSelection && nextGroupIndex < (currentSelection.groupCount || 1));
       storyPlayerExitLockRef.current = true;
       pendingPlayerSegmentTransitionRef.current = hasNextSegment;
+      setPlayerSegmentTransition(hasNextSegment);
       storyLoadRequestRef.current += 1;
       setStoryLoading(false);
+      setPlayerResourcesLoading(false);
       Howler.stop();
       if (storyPlayerExitTimerRef.current) window.clearTimeout(storyPlayerExitTimerRef.current);
       setBlackout("player-cover");
       storyPlayerExitTimerRef.current = window.setTimeout(() => {
-        setPlayingStorySelection(null);
         setLoadedStoryData(null);
         setFailedStorySelection(null);
         setStoryLoadError("");
         storyPlayerExitTimerRef.current = null;
         if (hasNextSegment) {
+          // 保持 playingStorySelection 非空，防止菜单 BGM 在分段续播时短暂恢复；黑幕下直接加载下一组。
           void loadAndPlayEpisode(currentSelection.story, currentSelection.episode, nextGroupIndex);
           return;
         }
+        setPlayingStorySelection(null);
         pendingPlayerSegmentTransitionRef.current = false;
+        setPlayerSegmentTransition(false);
         fadeOutPlayerCover();
       }, 420);
     };
@@ -215,6 +256,7 @@ export function App({ active = true } = {}) {
     if (!playingStorySelection) return undefined;
     const handleReplayRequest = () => {
       // 改变 key 会完整卸载旧 Vue/Pixi/音频实例，再创建新播放器并重新加载剧情资源。
+      setPlayerResourcesLoading(true);
       setPlayerReplayKey((key) => key + 1);
     };
     window.addEventListener("ba-player-replay-request", handleReplayRequest);
@@ -350,12 +392,24 @@ export function App({ active = true } = {}) {
     loadingProgressRef.current = loadingProgress;
   }, [loadingProgress, loadingComplete]);
 
-  // 资源（图片、字体、音频）预加载
+  // 首次显示应用前，先按缓存语言加载字体；切换语言时仍动态替换字体。
+  useEffect(() => {
+    let alive = true;
+    setFontReady(false);
+    void loadLocalLanguageFont(language).finally(() => { if (alive) setFontReady(true); });
+    return () => { alive = false; };
+  }, [language]);
+
+  useEffect(() => {
+    if (mainResourcesLoaded && fontReady) setResourcesReady(true);
+  }, [mainResourcesLoaded, fontReady]);
+
+  // 资源（图片、音频）预加载；初始语言字体也必须完成后，才离开首次加载页面。
   useEffect(() => {
     let alive = true;
     setLoadingProgress(0);
     setLoadingComplete(false);
-    loadResources(language, (progress) => {
+    loadResources((progress) => {
       if (alive) {
         loadingProgressRef.current = progress;
         setLoadingProgress(progress);
@@ -365,25 +419,17 @@ export function App({ active = true } = {}) {
       const themeAudio = loadedRes?.audios?.find((item) => item.key === "theme12")?.audio;
       const finalVolumeAudio = loadedRes?.audios?.find((item) => item.key === "theme142")?.audio;
       const buttonTouchAudio = loadedRes?.audios?.find((item) => item.key === "buttonTouch")?.audio;
-      if (themeAudio) {
-        themeAudio.loop(true);
-        audioRef.current = themeAudio;
-      }
-      if (finalVolumeAudio) {
-        finalVolumeAudio.loop(true);
-        finalVolumeAudioRef.current = finalVolumeAudio;
-      }
+      if (themeAudio) { themeAudio.loop(true); audioRef.current = themeAudio; }
+      if (finalVolumeAudio) { finalVolumeAudio.loop(true); finalVolumeAudioRef.current = finalVolumeAudio; }
       if (buttonTouchAudio) buttonTouchAudioRef.current = buttonTouchAudio;
     }).finally(() => {
       if (alive) {
         setLoadingProgress(100);
         setLoadingComplete(true);
-        setResourcesReady(true);
+        setMainResourcesLoaded(true);
       }
     });
-    return () => {
-      alive = false;
-    };
+    return () => { alive = false; };
   }, []);
 
   // 页面标题只标识站点；菜单音频统一由 Web Audio 播放，避免原生媒体元素把页面标题用作系统播放器标题。
@@ -424,6 +470,7 @@ export function App({ active = true } = {}) {
       buttonTouchAudioRef.current?.unload?.();
       buttonTouchAudioRef.current = null;
       if (pageFlipTimer.current) window.clearTimeout(pageFlipTimer.current);
+      blackoutTransitionTokenRef.current += 1;
       if (sceneTransitionTimer.current) window.clearTimeout(sceneTransitionTimer.current);
       if (storyPlayerExitTimerRef.current) window.clearTimeout(storyPlayerExitTimerRef.current);
       if (menuBgmTransitionTimerRef.current) window.clearTimeout(menuBgmTransitionTimerRef.current);
@@ -466,26 +513,80 @@ export function App({ active = true } = {}) {
   };
 
   const clearSceneTransition = () => {
+    blackoutTransitionTokenRef.current += 1;
     if (sceneTransitionTimer.current) window.clearTimeout(sceneTransitionTimer.current);
     sceneTransitionTimer.current = null;
   };
 
-  // 先让黑幕完全覆盖页面，再切换 React 页面状态，最后淡出黑幕，避免旧页面在黑幕消失后短暂露出。
-  const runBlackoutTransition = (switchPage) => {
+  // 黑幕下先挂载目标页面并暂停其 CSS 入场动画；预加载完目标资源后再解除暂停并淡出黑幕。
+  const runBlackoutTransition = (switchPage, preloadResources) => {
     clearSceneTransition();
+    const transitionToken = blackoutTransitionTokenRef.current;
+    const startedAt = Date.now();
+    let pageSwitched = false;
+    const delay = (ms) => new Promise(resolve => window.setTimeout(resolve, ms));
+    const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const preloadVisiblePageImages = () => {
+      const root = document.querySelector(".screen");
+      if (!root) return Promise.resolve([]);
+      const urls = new Set();
+      const addUrl = value => { if (!value) return; try { urls.add(new URL(value, document.baseURI).href); } catch {} };
+      for (const element of [root, ...root.querySelectorAll("*")]) {
+        const rect = element.getBoundingClientRect();
+        if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= window.innerHeight || rect.right <= 0 || rect.left >= window.innerWidth) continue;
+        if (element instanceof HTMLImageElement) addUrl(element.currentSrc || element.src);
+        const background = window.getComputedStyle(element).backgroundImage || "";
+        for (const match of background.matchAll(/url\((?:\s*["']?)(.*?)(?:["']?\s*)\)/g)) addUrl(match[1]);
+      }
+      return Promise.all(Array.from(urls, url => preloadImageResource(url, 7000)));
+    };
     setBlackout("cover");
-    sceneTransitionTimer.current = window.setTimeout(() => {
-      switchPage();
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setBlackout("fade");
-          sceneTransitionTimer.current = window.setTimeout(() => {
-            setBlackout("");
-            sceneTransitionTimer.current = null;
-          }, 220);
-        });
-      });
-    }, 620);
+    void (async () => {
+      await nextPaint();
+      // 先预加载调用方明确指定的目标资源；LoadingNow 贴图不在此清单内。
+      if (typeof preloadResources === "function") {
+        let preloadTimeout = 0;
+        const didTimeout = await Promise.race([
+          Promise.resolve().then(preloadResources).then(() => false, error => { console.warn("黑屏过渡目标资源预加载失败：", error); return false; }),
+          new Promise(resolve => { preloadTimeout = window.setTimeout(() => resolve(true), 9000); }),
+        ]);
+        if (preloadTimeout) window.clearTimeout(preloadTimeout);
+        if (didTimeout) console.warn("黑屏过渡目标资源预加载超过 9 秒，继续切换页面。");
+      }
+      if (transitionToken !== blackoutTransitionTokenRef.current) return;
+      // 目标页面挂载时就带有 scene-preloading 类，CSS 入场动画会停在第一帧。
+      setScenePreloading(true);
+      await nextPaint();
+      if (transitionToken !== blackoutTransitionTokenRef.current) return;
+      switchPage?.();
+      pageSwitched = true;
+      await nextPaint();
+      if (transitionToken !== blackoutTransitionTokenRef.current) return;
+      // 扫描目标页面当前可见图片和 CSS 背景图；黑幕 LoadingNow 使用 Canvas，不会进入此资源扫描。
+      let pagePreloadTimeout = 0;
+      const pagePreloadTimedOut = await Promise.race([
+        Promise.allSettled([preloadVisiblePageImages()]).then(() => false),
+        new Promise(resolve => { pagePreloadTimeout = window.setTimeout(() => resolve(true), 9000); }),
+      ]);
+      if (pagePreloadTimeout) window.clearTimeout(pagePreloadTimeout);
+      if (pagePreloadTimedOut) console.warn("目标页面可见资源预加载超过 9 秒，继续显示页面。");
+      const remaining = Math.max(0, 650 - (Date.now() - startedAt));
+      if (remaining) await delay(remaining);
+      if (transitionToken !== blackoutTransitionTokenRef.current) return;
+      // 入场动画从暂停状态恢复，并与黑幕淡出同步开始。
+      setScenePreloading(false);
+      setBlackout("fade");
+      await delay(260);
+      if (transitionToken === blackoutTransitionTokenRef.current) setBlackout("");
+    })().catch(error => {
+      console.error("黑屏过渡执行失败：", error);
+      if (transitionToken === blackoutTransitionTokenRef.current) {
+        if (!pageSwitched) { try { setScenePreloading(true); switchPage?.(); pageSwitched = true; } catch (switchError) { console.error("黑屏过渡切页失败：", switchError); } }
+        setScenePreloading(false);
+        setBlackout("fade");
+        sceneTransitionTimer.current = window.setTimeout(() => { if (transitionToken === blackoutTransitionTokenRef.current) setBlackout(""); sceneTransitionTimer.current = null; }, 260);
+      }
+    });
   };
 
   const returnToScenarioMenu = () => {
@@ -567,7 +668,7 @@ export function App({ active = true } = {}) {
       runBlackoutTransition(() => {
         setMainStorySeries(targetSeries);
         setMainStoryOpen(true);
-      });
+      }, () => Promise.all([MAIN_STORY_RESOURCES.chapterBackground(), MAIN_STORY_RESOURCES.finalVolumeBackground()].map(url => preloadImageResource(url))));
       return;
     }
     if (selected === "archive") {
@@ -594,22 +695,24 @@ export function App({ active = true } = {}) {
     runBlackoutTransition(() => {
       setSelectedAffinityStudent(student);
       affinityStudentTransitionLock.current = false;
-    });
+    }, () => loadCharacterSpineForPreview(student.ScenarioCharacter || student.SpineResourceName || ""));
   };
 
-  const openStoryDetail = (story) => {
+  const openStoryDetail = (story, storyType = "club") => {
     if (detailTransitionLock.current || !story) return;
     detailTransitionLock.current = true;
     setSelectedStory(story);
     setStoryInfoSelection(null);
-    runBlackoutTransition(() => { setClubDetailOpen(true); detailTransitionLock.current = false; });
+    const coverFile = storyType === "mini" ? `Mini_Chapter_${story.volume}_1.png` : `Sub_Chapter_${story.volume}_1.png`;
+    runBlackoutTransition(() => { setClubDetailOpen(true); detailTransitionLock.current = false; }, () => preloadImageResource(getResourcesUrl("scenarioMode", coverFile)));
   };
-  const openWorkDetail = (story) => {
+  const openWorkDetail = (story, storyType = "work") => {
     if (workDetailTransitionLock.current || !story) return;
     workDetailTransitionLock.current = true;
     setSelectedWorkStory(story);
     setStoryInfoSelection(null);
-    runBlackoutTransition(() => { setWorkDetailOpen(true); workDetailTransitionLock.current = false; });
+    const coverUrl = storyType === "event" ? getResourcesUrl("eventScenario", `Event_Image_${story.id}.png`) : getResourcesUrl("scenarioMode", `Replay_Contents_${story.id}_EpisodeSelect.png`);
+    runBlackoutTransition(() => { setWorkDetailOpen(true); workDetailTransitionLock.current = false; }, () => preloadImageResource(coverUrl));
   };
   const closeWorkDetail = () => {
     if (workDetailTransitionLock.current) return;
@@ -638,7 +741,7 @@ export function App({ active = true } = {}) {
           </div>
         </div>
         <div className="progress_wrapper">
-          <h1 className="title"> connecting... </h1>
+          <h1 className="title connecting-independent-font"> connecting... </h1>
           <div className="percent">{Math.floor(loadingProgress > 100 ? 100 : loadingProgress)}%</div>
           <div className="loading_progress_track" role="progressbar" aria-label="Loading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(loadingProgress)}><div className="loading_progress_fill" style={{ width: `${Math.min(100, Math.max(0, loadingProgress))}%` }} /></div>
         </div>
@@ -648,7 +751,7 @@ export function App({ active = true } = {}) {
 
   return (
     <main
-      className={`screen ${sceneEntering ? "scene-entering" : ""} ${groupStoryOpen ? "group-story-screen" : ""} ${mainStoryOpen ? "main-story-open" : ""} ${(archiveOpen || affinityStoryOpen || workStoryOpen || eventStoryOpen) ? "archive-screen" : ""}`}
+      className={`screen ${scenePreloading ? "scene-preloading" : ""} ${sceneEntering ? "scene-entering" : ""} ${groupStoryOpen ? "group-story-screen" : ""} ${mainStoryOpen ? "main-story-open" : ""} ${(archiveOpen || affinityStoryOpen || workStoryOpen || eventStoryOpen) ? "archive-screen" : ""}`}
       style={{
         backgroundColor: mainStoryOpen ? "#0b1320" : "#fff",
         backgroundImage: mainStoryOpen ? "none" : `url("${(selectedAffinityStudent && getCostumeCollectionBackgroundUrl(selectedAffinityStudent.CollectionBGTexturePath)) || bgImage}")`,
@@ -746,7 +849,7 @@ export function App({ active = true } = {}) {
       </section>
       {archiveOpen && !affinityStoryOpen && !workStoryOpen && !eventStoryOpen && <>
         <button className="story-list-back-button archive-back-button" type="button" onClick={returnToScenarioMenu} aria-label={t.back}><ArrowLeft size={34} strokeWidth={2.3} /></button>
-        <ArchivePanel t={t} onSelect={(key) => { if (key === "archiveFavor") { playButtonTouchSound(); runBlackoutTransition(() => { setStoryPageIndex(0); setFlipPhase(""); setAffinityPageCount(1); setSelectedAffinityStudent(null); setAffinityStoryOpen(true); }); return; } if (key === "archiveWork" || key === "archiveEvent") { runBlackoutTransition(() => { setStoryPageIndex(0); setFlipPhase(""); setWorkDetailOpen(false); setEventStoryOpen(key === "archiveEvent"); setWorkStoryOpen(key === "archiveWork"); }); return; } playButtonTouchSound(); window.dispatchEvent(new CustomEvent("ba-archive-replay-select", { detail: key })); }} />
+        <ArchivePanel t={t} onSelect={(key) => { if (key === "archiveFavor") { playButtonTouchSound(); runBlackoutTransition(() => { setStoryPageIndex(0); setFlipPhase(""); setAffinityPageCount(1); setSelectedAffinityStudent(null); setAffinityStoryOpen(true); }, () => loadCostumeExcel()); return; } if (key === "archiveWork" || key === "archiveEvent") { runBlackoutTransition(() => { setStoryPageIndex(0); setFlipPhase(""); setWorkDetailOpen(false); setEventStoryOpen(key === "archiveEvent"); setWorkStoryOpen(key === "archiveWork"); }); return; } playButtonTouchSound(); window.dispatchEvent(new CustomEvent("ba-archive-replay-select", { detail: key })); }} />
       </>}
       {affinityStoryOpen && <>
         <button className="story-list-back-button archive-back-button" type="button" onClick={returnToScenarioMenu} aria-label={t.back}><ArrowLeft size={34} strokeWidth={2.3} /></button>
@@ -759,7 +862,7 @@ export function App({ active = true } = {}) {
       </>}
       {(workStoryOpen || eventStoryOpen) && !workDetailOpen && <>
         <button className="story-list-back-button archive-back-button" type="button" onClick={returnToScenarioMenu} aria-label={t.back}><ArrowLeft size={34} strokeWidth={2.3} /></button>
-        <StoryListPanel pageIndex={storyPageIndex} language={language} flipPhase={flipPhase} flipDirection={flipDirection} onStorySelect={openWorkDetail} onCardClickSound={playButtonTouchSound} storyType={eventStoryOpen ? "event" : "work"} userName={userName} />
+        <StoryListPanel pageIndex={storyPageIndex} language={language} flipPhase={flipPhase} flipDirection={flipDirection} onStorySelect={(story) => openWorkDetail(story, eventStoryOpen ? "event" : "work")} onCardClickSound={playButtonTouchSound} storyType={eventStoryOpen ? "event" : "work"} userName={userName} />
         {storyPageIndex > 0 && <button className={`story-list-prev-page-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("previous")} aria-label={t.previousPage} disabled={Boolean(flipPhase)}><ChevronLeft size={43} strokeWidth={2.7} /></button>}
         {storyPageIndex < (eventStoryOpen ? EVENT_STORY_PAGES_BY_PAGE.length : WORK_STORY_PAGES_BY_PAGE.length) - 1 && <button className={`story-list-next-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("next")} aria-label={t.nextPage} disabled={Boolean(flipPhase)}><ChevronRight size={43} strokeWidth={2.7} /></button>}
       </>}
@@ -770,7 +873,7 @@ export function App({ active = true } = {}) {
       </>}
       {groupStoryOpen && !clubDetailOpen && (<>
         <button className="story-list-back-button" type="button" onClick={returnToScenarioMenu} aria-label={t.back}><ArrowLeft size={34} strokeWidth={2.3} /></button>
-        <StoryListPanel pageIndex={storyPageIndex} language={language} flipPhase={flipPhase} flipDirection={flipDirection} onStorySelect={openStoryDetail} onCardClickSound={playButtonTouchSound} storyType={miniStoryMode ? "mini" : "club"} userName={userName} />
+        <StoryListPanel pageIndex={storyPageIndex} language={language} flipPhase={flipPhase} flipDirection={flipDirection} onStorySelect={(story) => openStoryDetail(story, miniStoryMode ? "mini" : "club")} onCardClickSound={playButtonTouchSound} storyType={miniStoryMode ? "mini" : "club"} userName={userName} />
         {storyPageIndex > 0 && <button className={`story-list-prev-page-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("previous")} aria-label={t.previousPage} disabled={Boolean(flipPhase)}><ChevronLeft size={43} strokeWidth={2.7} /></button>}
         {storyPageIndex < (miniStoryMode ? MINI_STORY_PAGES.length : CLUB_STORY_PAGES.length) - 1 && <button className={`story-list-next-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("next")} aria-label={t.nextPage} disabled={Boolean(flipPhase)}><ChevronRight size={43} strokeWidth={2.7} /></button>}
       </>)}
@@ -796,14 +899,15 @@ export function App({ active = true } = {}) {
         startFullScreen={false}
         useMp3={false}
         usePC={false}
-        onInitiated={() => window.dispatchEvent(new CustomEvent("ba-story-player-segment-ready"))}
+        onInitiated={() => { setPlayerResourcesLoading(false); window.dispatchEvent(new CustomEvent("ba-story-player-segment-ready")); }}
         onEnd={() => {
           // 自然播放结束与手动跳过统一走同一套黑屏退出/分段续播流程。
           window.dispatchEvent(new CustomEvent("ba-story-player-exit"));
         }}
-        onError={() => {}}
+        onError={() => { setPlayerResourcesLoading(false); if (pendingPlayerSegmentTransitionRef.current) window.dispatchEvent(new CustomEvent("ba-story-player-segment-ready")); }}
       />}
-      {storyLoading && <div role="status" style={{ position: "fixed", inset: 0, zIndex: 2147483001, display: "grid", placeItems: "center", background: "rgba(8, 16, 28, .82)", color: "#fff", fontSize: "clamp(18px, 2vw, 28px)", fontWeight: 700 }}>{(TEXT[language] || TEXT.cn).storyLoading}</div>}
+      {playerResourcesLoading && playingStorySelection && loadedStoryData && !playerSegmentTransition && <LoadingNowAnimation className="loading-now-corner player-loading-now-corner" />}
+      {storyLoading && !playerSegmentTransition && <div className="story-script-loading-overlay" role="status" aria-live="polite"><span>{(TEXT[language] || TEXT.cn).storyLoading}</span><LoadingNowAnimation className="loading-now-corner" /></div>}
       {storyLoadError && <div role="alert" style={{ position: "fixed", inset: 0, zIndex: 2147483002, display: "grid", placeItems: "center", background: "rgba(8, 16, 28, .86)", padding: 24 }}>
         <div style={{ maxWidth: 520, width: "100%", padding: 24, borderRadius: 12, background: "#fff", color: "#26364b", textAlign: "center", boxShadow: "0 12px 40px rgba(0,0,0,.28)" }}>
           <p style={{ margin: "0 0 18px", overflowWrap: "anywhere" }}>{storyLoadError}</p>
@@ -813,7 +917,7 @@ export function App({ active = true } = {}) {
           </div>
         </div>
       </div>}
-      {blackout && <div className={`story-scene-blackout ${blackout === "fade" || blackout === "player-fade" ? "is-fading" : "is-cover"} ${blackout.startsWith("player-") ? "story-player-exit-blackout" : ""}`} aria-hidden="true" />}
+      {blackout && <div className={`story-scene-blackout ${blackout === "fade" || blackout === "player-fade" ? "is-fading" : "is-cover"} ${blackout.startsWith("player-") ? "story-player-exit-blackout" : ""}`} aria-hidden="true"><LoadingNowAnimation className="loading-now-corner blackout-loading-now" /></div>}
       {showRotatePrompt && (
         <OrientationOverlay t={t} onEnterLandscape={enterLandscape} busy={orientationBusy} />
       )}

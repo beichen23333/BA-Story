@@ -212,43 +212,50 @@ const onResize = useThrottleFn(() => {
 }, 50);
 
 function calcTooltipLocationParam(ev?: MouseEvent, useCache?: boolean) {
-  if (!tooltip || !showTooltip.value || props.st) {
-    return;
-  }
+  if (!tooltip || !showTooltip.value || props.st) return;
+  // v-if、nextTick 与 resize 可能交错；DOM 引用尚未挂载或已经卸载时直接退出。
+  const tooltipInner = TooltipInner.value;
+  const tooltipContainer = TooltipContainer.value;
+  const typingTextContainer = TypingTextContainer.value;
+  const typingContainer = TypingContainer.value;
+  const tooltipContent = tooltipInner?.children?.[0] as HTMLElement | undefined;
+  if (!tooltipInner || !tooltipContent || !tooltipContainer || !typingTextContainer || !typingContainer) return;
   // 为了好看的width样式, 计算渲染的tooltip内容长度是否达到200px
-  const outer = TooltipInner.value.getBoundingClientRect();
-  const inner = TooltipInner.value.children[0].getBoundingClientRect();
+  const outer = tooltipInner.getBoundingClientRect();
+  const inner = tooltipContent.getBoundingClientRect();
+  const tooltipTextNode = tooltipContent.childNodes?.[0];
   const diff = outer.width - inner.width > 10;
-  if (diff) {
+  if (diff && tooltipTextNode?.nodeType === Node.TEXT_NODE && (tooltipTextNode.textContent?.length ?? 0) >= tooltip.length) {
     // 判断有没有换行, 如果内部文字换行说明是中英文混排, 不管了
     const range = document.createRange();
-    const textNode = TooltipInner.value.children[0].childNodes[0];
-    range.setStart(textNode, 0);
-    range.setEnd(textNode, tooltip.length);
+    range.setStart(tooltipTextNode, 0);
+    range.setEnd(tooltipTextNode, tooltip.length);
     if (range.getClientRects().length === 1) {
       tooltipInnerWidth.value = Math.min(200, inner.width);
-      nextTick(() => calcTooltipLocationParam(ev, useCache));
+      nextTick(() => { if (showTooltip.value) calcTooltipLocationParam(ev, useCache); });
       return;
     }
   }
 
-  const bounding = TooltipContainer.value.getBoundingClientRect();
+  const bounding = tooltipContainer.getBoundingClientRect();
   tooltipWidth.value = bounding.width;
   tooltipHeight.value = bounding.height;
 
+  const typingTextNode = typingTextContainer.childNodes?.[0];
+  if (!typingTextNode || typingTextNode.nodeType !== Node.TEXT_NODE) {
+    selfWidth.value = typingContainer.getBoundingClientRect().width;
+    selfOffsetTop.value = typingContainer.offsetTop;
+    selfOffsetLeft.value = typingContainer.offsetLeft;
+    return;
+  }
   const range = document.createRange();
-  range.setStart(TypingTextContainer.value.childNodes[0], 0);
-  range.setEnd(
-    TypingTextContainer.value.childNodes[0],
-    internalContent.value.length
-  );
+  range.setStart(typingTextNode, 0);
+  range.setEnd(typingTextNode, Math.min(internalContent.value.length, typingTextNode.textContent?.length ?? 0));
   const textBounding = range.getClientRects();
   // 实际渲染的bounding多于1个, 说明换行了 计算鼠标具体点的哪个行
   if (textBounding.length > 1) {
-    const dialog = document.querySelector(
-      "#player__text_inner_dialog"
-    ) as HTMLElement;
-    const dialogBounding = dialog.getBoundingClientRect();
+    const dialog = document.querySelector("#player__text_inner_dialog") as HTMLElement | null;
+    const dialogBounding = dialog?.getBoundingClientRect();
     let actualTextBounding: DOMRect = null as unknown as DOMRect;
     if (ev) {
       for (const index in textBounding) {
@@ -269,8 +276,8 @@ function calcTooltipLocationParam(ev?: MouseEvent, useCache?: boolean) {
       actualTextBounding = textBounding[0];
     }
     selfWidth.value = actualTextBounding.width;
-    selfOffsetTop.value = actualTextBounding.top - dialogBounding.top;
-    selfOffsetLeft.value = actualTextBounding.left - dialogBounding.left;
+    selfOffsetTop.value = actualTextBounding.top - (dialogBounding?.top ?? 0);
+    selfOffsetLeft.value = actualTextBounding.left - (dialogBounding?.left ?? 0);
   } else {
     selfWidth.value = TypingContainer.value.getBoundingClientRect().width;
     selfOffsetTop.value = TypingContainer.value.offsetTop;

@@ -30,6 +30,5 @@ export type ResourcesTypes =
   | "scenarioMode"
   | "eventContent"
   | "eventScenario"
-  | "font"
   | "scenarioScript"
   | "loadingImage";

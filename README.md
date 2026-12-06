@@ -1,4 +1,4 @@
-# 碧蓝档案剧情站复刻项目
+# 蔚蓝档案剧情站
 
 本项目基于并复刻、修改自开源项目 [ba-archive/blue-archive](https://github.com/ba-archive/blue-archive)，用于展示和播放《蔚蓝档案》（Blue Archive）相关剧情内容。项目在原项目基础上进行了调整与二次开发。
 
@@ -8,7 +8,6 @@
 
 ```text
 .
-├── data/                       # 剧情数据（调试）
 ├── lobby/                      # React 剧情大厅
 │   ├── components/              # 大厅面板及剧情卡片
 │   ├── hooks/                   # UI 交互及方向适配 Hooks
@@ -28,11 +27,7 @@
 │   ├── middlewares/              # 资源加载等中间件
 │   ├── stores/                   # Pinia 状态
 │   └── types/                    # TypeScript 类型
-├── public/assets/                 # 静态图片、音频及游戏资源
-├── index.html                    # HTML 入口
-├── package.json                  # 项目配置与 scripts
-├── pnpm-lock.yaml                # pnpm 锁文件
-└── pnpm-workspace.yaml            # pnpm Workspace 配置
+└── index.html
 ```
 
 ## 环境要求

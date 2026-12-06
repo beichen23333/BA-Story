@@ -189,8 +189,8 @@
     animation-name: halfPageTurnLeft;
 }
 .story-scene-blackout {
-    position: absolute;
-    z-index: 50;
+    position: fixed;
+    z-index: 2147483004;
     inset: 0;
     background: #000;
     pointer-events: none;
@@ -206,7 +206,32 @@
 }
 .story-scene-blackout.story-player-exit-blackout {
     position: fixed;
-    z-index: 2147483002;
+    z-index: 2147483004;
+}
+.story-scene-blackout .loading-now-corner {
+    position: absolute;
+    right: 22px;
+    bottom: -36px;
+    width: clamp(290px, 26vw, 390px);
+    aspect-ratio: 16 / 9;
+    display: block;
+    pointer-events: none;
+}
+.story-scene-blackout .story-loading-now {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 0 12px rgba(63, 145, 220, .18));
+}
+@media (max-width: 600px) {
+    .story-scene-blackout .loading-now-corner {
+        width: min(58vw, 260px);
+        aspect-ratio: 16 / 9;
+        right: 12px;
+        bottom: -24px;
+    }
 }
 @keyframes storyPanelEnter {
     from {

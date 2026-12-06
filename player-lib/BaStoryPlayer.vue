@@ -21,6 +21,7 @@ import {
   watch,
 } from "vue";
 import { useDocumentVisibility } from "@vueuse/core";
+import { reportResourceLoadFatal } from "../shared/utils.ts";
 import { changeStoryIndex } from "./layers/uiLayer/userInteract";
 import BaDialog from "@/layers/textLayer/BaDialog.vue";
 import { translate } from "@/layers/translationLayer";
@@ -324,21 +325,28 @@ defineExpose({
  */
 let firstMount = false;
 onMounted(async () => {
-  await init(
-    "player__main__canvas",
-    pixiConfig,
-    () => {
-      setTimeout(
-        () => (fullScreen.value = false),
-        props.exitFullscreenTimeOut || 1000
-      );
-      eventBus.emit("end");
-      emit("end");
-    },
-    () => {
-      emit("error");
-    }
-  );
+  try {
+    await init(
+      "player__main__canvas",
+      pixiConfig,
+      () => {
+        setTimeout(
+          () => (fullScreen.value = false),
+          props.exitFullscreenTimeOut || 1000
+        );
+        eventBus.emit("end");
+        emit("end");
+      },
+      () => {
+        emit("error");
+      }
+    );
+  } catch (error) {
+    const value = error as { name?: string; message?: string; stack?: string };
+    reportResourceLoadFatal({ message: "播放器初始化失败，剧情播放已停止。", failures: [`${value?.name || "Error"}: ${value?.message || String(error)}\n${value?.stack || ""}`] });
+    emit("error", error);
+    return;
+  }
   eventBus.on("loaded", () => {
     emit("initiated");
   });

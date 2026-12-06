@@ -8,7 +8,7 @@ export const HowlerLoader = {
     type: ExtensionType.LoadParser,
   },
   test(url: string) {
-    return /\.(mp3|wav|ogg|mpeg)$/i.test(url);
+    return /\.(mp3|wav|ogg|mpeg)(?:[?#].*)?$/i.test(url);
   },
 
   async load(url: string) {

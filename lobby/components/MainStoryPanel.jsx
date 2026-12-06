@@ -7,6 +7,7 @@ import { MainStoryVolumeCard } from "./MainStoryVolumeCard.jsx";
 import { MainStoryChapterPanel } from "./MainStoryChapterPanel.jsx";
 import { MainStoryChapterDetailPanel } from "./MainStoryChapterDetailPanel.jsx";
 import { isVerticalDominantGesture } from "../utils/storyScroll.js";
+import { preloadImageResource } from "../utils/preloadResource.ts";
 import "../styles/main-story.css";
 
 export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartOne, onClickSound, onEpisodeEnter, onFinalSceneChange, runBlackoutTransition, series = 1 }) {
@@ -95,7 +96,7 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
     const handleFinalChapterOpen = (chapter) => {
         if (chapter?.id) setSelectedFinalChapterId(chapter.id);
         const openPage = () => setIsFinalChapterPage(true);
-        if (runBlackoutTransition) runBlackoutTransition(openPage);
+        if (runBlackoutTransition) runBlackoutTransition(openPage, () => preloadImageResource(MAIN_STORY_RESOURCES.chapterImage(chapter?.imageFile || "Main_Chapter_100_1.png")));
         else openPage();
     };
 
@@ -108,7 +109,7 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
     const handlePrologueChapterOpen = (chapter) => {
         if (chapter?.id) setSelectedPrologueChapterId(chapter.id);
         const openPage = () => setIsPrologueChapterPage(true);
-        if (runBlackoutTransition) runBlackoutTransition(openPage);
+        if (runBlackoutTransition) runBlackoutTransition(openPage, () => preloadImageResource(MAIN_STORY_RESOURCES.chapterImage(chapter?.imageFile || "Main_Chapter_100_1.png")));
         else openPage();
     };
 

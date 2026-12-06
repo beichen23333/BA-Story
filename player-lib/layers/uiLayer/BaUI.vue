@@ -426,7 +426,7 @@ function getI18n(key: string) {
   // top: 0;
   // overflow: hidden;
   z-index: $ui-layer-z-index;
-  font-family: "StoryRemoteFont", "Microsoft YaHei", "PingFang SC",
+  font-family: "StoryLocalFont", "Microsoft YaHei", "PingFang SC",
     -apple-system, system-ui, "Segoe UI", Roboto, Ubuntu, Cantarell,
     "Noto Sans", BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans GB",
     Arial, sans-serif;
@@ -522,6 +522,8 @@ function getI18n(key: string) {
     .ba-story-summary-container {
       display: flex;
       flex-flow: nowrap column;
+      padding-top: 0.18em;
+      transform: translateY(-0.35em);
       background: center/contain
           linear-gradient(
             130deg,
@@ -536,17 +538,27 @@ function getI18n(key: string) {
     }
 
     .ba-story-summary-title {
-      margin: 0.02em 0 0.2em;
-      transform: translateY(-0.2em);
+      flex: 0 0 auto;
+      max-width: 100%;
+      margin: 0 0 0.12em;
+      padding: 0 0.45em;
+      transform: none;
       color: #32363c;
       font-weight: bold;
       font-size: 1.2em;
+      line-height: 1.22;
       text-align: center;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .ba-story-summary-text {
       flex: 1;
-      margin: -0.32em 1.55em 0;
+      margin: 0 1.55em 0;
+      min-height: 0;
       border: solid #d1d7dc 2px;
       border-radius: 0.25em;
       background-color: #f0f0f0;

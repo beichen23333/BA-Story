@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { LoadingNowAnimation } from "./LoadingNowAnimation";
 import { ArrowDown, ArrowUp, Check, ChevronDown, ListFilter, Search } from "lucide-react";
 import { compareCostumeByInitial, getCostumeCollectionTextureUrl, getCostumeDisplayName, loadCostumeExcel } from "../stories/AffinityStories.ts";
 import "../styles/affinity-stories.css";
@@ -117,7 +118,7 @@ export function AffinityStoryPanel({ t, language = "cn", pageIndex = 0, flipPhas
                 <div className="affinity-character-name">{getCostumeDisplayName(costume, language)}</div>
             </article>)}
         </div>
-        {loading && <div className="affinity-story-loading-overlay" role="status">{t.affinityLoading}</div>}
+        {loading && <div className="affinity-story-loading-overlay" role="status"><span>{t.affinityLoading}</span><LoadingNowAnimation className="loading-now-corner" /></div>}
         {!loading && loadError && <div className="affinity-story-error-overlay" role="alert"><div className="affinity-story-error-card"><p>{t.affinityLoadFailed}</p><button type="button" onClick={retryLoad}>{t.affinityRetry}</button></div></div>}
     </section>;
 }

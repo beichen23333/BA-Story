@@ -26,22 +26,34 @@
     >
       <div class="loading-container absolute-container" v-if="showLoading">
         <img
+          v-if="loadingImageSrc"
           class="loading-image"
           :src="loadingImageSrc"
-          alt="本来应该是加载图片的"
+          alt=""
         />
-        <div class="loading-log">
-          <div
-            v-for="(e, index) in mapLoadLog"
-            class="loading-log-item"
-            :key="index"
-          >
-            <span v-if="e.type === 'success'" class="loading-log-item-success">
-              加载资源:{{ e.resourceName }}
-            </span>
-            <span v-else class="loading-log-item-error">
-              错误:{{ e.resourceName }}
-            </span>
+        <div class="loading-resource-panel" role="log" aria-live="polite">
+          <div class="loading-resource-heading">
+            <strong>资源清单</strong>
+            <div class="loading-resource-heading-meta"><span>{{ loadLog.length }} 项资源</span><span>缓存 {{ cacheSizeText }}</span></div>
+          </div>
+          <div class="loading-resource-progress">
+            <div class="loading-resource-progress-meta"><strong>已完成 {{ loadSuccessCount }} / {{ loadLog.length }}</strong><span>未完成 {{ loadUnfinishedCount }} 项 · 加载中 {{ loadPendingCount }} · 失败 {{ loadFailedCount }}</span></div>
+            <div class="loading-resource-progress-track"><div class="loading-resource-progress-value" :style="{ width: `${loadProgressPercent}%` }" /></div>
+          </div>
+          <div v-if="!loadLog.length" class="loading-resource-empty">正在收集资源列表…</div>
+          <div v-for="resource in orderedLoadLog" :key="resource.key" class="loading-resource-item" :class="`is-${resource.status}`">
+            <div class="loading-resource-title">
+              <span class="loading-resource-status">{{ resource.status === "success" ? "已完成" : resource.status === "error" ? "加载失败" : resource.attempt > 1 ? "重试中" : "正在加载" }}</span>
+              <strong>{{ resource.name }}</strong>
+              <span class="loading-resource-attempt">第 {{ resource.attempt }} / {{ resource.maxAttempts }} 次（重试 {{ Math.max(0, resource.attempt - 1) }} / 3）</span>
+            </div>
+            <div class="loading-resource-url">{{ resource.url }}</div>
+            <pre v-if="resource.error" class="loading-resource-error">{{ resource.error }}</pre>
+          </div>
+          <div v-if="loadFatal" class="loading-resource-fatal">
+            <strong>资源加载已停止</strong>
+            <pre class="loading-resource-fatal-detail">{{ loadFatal }}</pre>
+            <button class="loading-resource-exit" type="button" @click.stop="handleExitFailedLoading">退出剧情</button>
           </div>
         </div>
       </div>
@@ -243,7 +255,6 @@ import { useUiState } from "@/stores/state";
 import { Text } from "@/types/common";
 import {
   LoadingImageUrl,
-  ResourceLoadState,
   ShowText,
   ShowTitleOption,
   StText,
@@ -736,7 +747,10 @@ function handlePopupClose() {
  */
 function handleStartLoading(url: LoadingImageUrl) {
   loadLog.value = [];
+  loadFatal.value = "";
   if (loadingImageSrc.value) {
+    showLoading.value = true;
+    startCacheStatsPolling();
     return;
   }
   if (url.restrict) {
@@ -746,42 +760,67 @@ function handleStartLoading(url: LoadingImageUrl) {
     loadingImageSrc.value = `${url.url}LoadingImage_${loadingImageIndex + 1}.jpg`;
   }
   showLoading.value = true;
+  startCacheStatsPolling();
 }
 
-/**
- * 滚动加载log
- * @param state 已加载的资源状态
- */
-function handleOneResourceLoaded(state: ResourceLoadState) {
-  const tmp: ResourceLoadState[] = [];
-  function spliteUrl(str: string) {
-    const lastIndex = str.lastIndexOf("/");
-    if (lastIndex >= 0) {
-      return str.substring(lastIndex + 1);
-    }
-    return str;
-  }
-  if (typeof state.resourceName === "string") {
-    tmp.push({
-      type: state.type,
-      resourceName: spliteUrl(state.resourceName),
-    });
-  } else {
-    tmp.push(
-      ...state.resourceName.map(it => ({
-        type: state.type,
-        resourceName: spliteUrl(it),
-      }))
-    );
-  }
-  const existing = new Set(loadLog.value.map(it => `${it.type}:${it.resourceName}`));
-  const unique = tmp.filter(it => {
-    const key = `${it.type}:${it.resourceName}`;
-    if (existing.has(key)) return false;
-    existing.add(key);
-    return true;
-  });
-  loadLog.value.splice(0, 0, ...unique);
+type LoadingResourceItem = {
+  key: string;
+  name: string;
+  url: string;
+  status: "loading" | "success" | "error";
+  attempt: number;
+  maxAttempts: number;
+  error?: string;
+};
+const loadLog = ref<LoadingResourceItem[]>([]);
+const loadFatal = ref("");
+const cacheBytes = ref<number | null>(null);
+let cacheStatsTimer: number | undefined;
+const loadSuccessCount = computed(() => loadLog.value.filter(item => item.status === "success").length);
+const loadFailedCount = computed(() => loadLog.value.filter(item => item.status === "error").length);
+const loadPendingCount = computed(() => loadLog.value.filter(item => item.status === "loading").length);
+const loadUnfinishedCount = computed(() => Math.max(0, loadLog.value.length - loadSuccessCount.value));
+const loadProgressPercent = computed(() => loadLog.value.length ? Math.round(loadSuccessCount.value / loadLog.value.length * 100) : 0);
+const orderedLoadLog = computed(() => [...loadLog.value].sort((a, b) => {
+  const priority = (item: LoadingResourceItem) => item.status === "loading" ? 0 : item.status === "error" ? 1 : 2;
+  return priority(a) - priority(b) || b.attempt - a.attempt || a.name.localeCompare(b.name);
+}));
+const cacheSizeText = computed(() => {
+  if (cacheBytes.value === null) return "统计中…";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let value = cacheBytes.value, unit = 0;
+  while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; }
+  return `约 ${value.toFixed(unit ? 1 : 0)} ${units[unit]}`;
+});
+async function refreshCacheSize() {
+  try {
+    const stats = await (window as any).__BA_STORY_CACHE__?.stats?.();
+    if (Number.isFinite(stats?.cacheBytes)) cacheBytes.value = Math.max(0, Number(stats.cacheBytes));
+  } catch { /* 缓存统计不可用时不阻断剧情资源加载。 */ }
+}
+function startCacheStatsPolling() {
+  if (cacheStatsTimer !== undefined) window.clearInterval(cacheStatsTimer);
+  void refreshCacheSize();
+  cacheStatsTimer = window.setInterval(() => { void refreshCacheSize(); }, 6000);
+}
+function stopCacheStatsPolling() {
+  if (cacheStatsTimer !== undefined) window.clearInterval(cacheStatsTimer);
+  cacheStatsTimer = undefined;
+}
+function handleResourceUpdate(event: Event) {
+  const report = (event as CustomEvent<LoadingResourceItem>).detail;
+  if (!report?.key) return;
+  const index = loadLog.value.findIndex(item => item.key === report.key);
+  if (index < 0) loadLog.value.unshift({ ...report });
+  else loadLog.value.splice(index, 1, { ...report });
+}
+function handleResourceFatal(event: Event) {
+  const detail = (event as CustomEvent<{ message?: string; failures?: string[] }>).detail;
+  loadFatal.value = [detail?.message || "资源加载失败，剧情播放已停止。", ...(detail?.failures || [])].join("\n");
+  showLoading.value = true;
+}
+function handleExitFailedLoading() {
+  window.dispatchEvent(new CustomEvent("ba-story-player-exit", { detail: { skipRemainingSegments: true } }));
 }
 
 /**
@@ -789,6 +828,7 @@ function handleOneResourceLoaded(state: ResourceLoadState) {
  */
 function handleEndLoading() {
   showLoading.value = false;
+  stopCacheStatsPolling();
   nextTick(() => {
     loadingImageSrc.value = "";
   });
@@ -826,12 +866,6 @@ const titleBorderWidth = 2280;
 const standardBorderWidth = 26;
 const titleBorderPadding = computed(
   () => (props.playerWidth / titleBorderWidth) * standardBorderWidth
-);
-const loadLog = ref<ResourceLoadState[]>([]);
-const mapLoadLog = computed(() =>
-  loadLog.value
-    .slice(0, 4)
-    .map(it => it || { type: "success", resourceName: "" })
 );
 const updateTextDialogWidth = useThrottleFn(() => {
   if (!TextDialog.value) {
@@ -911,8 +945,9 @@ onMounted(() => {
   eventBus.on("popupVideo", handlePopupVideo);
   eventBus.on("hidePopup", handlePopupClose);
   eventBus.on("startLoading", handleStartLoading);
-  eventBus.on("oneResourceLoaded", handleOneResourceLoaded);
   eventBus.on("loaded", handleEndLoading);
+  window.addEventListener("ba-story-resource-update", handleResourceUpdate);
+  window.addEventListener("ba-story-resource-fatal", handleResourceFatal);
   eventBus.on("replayStory", handleReplayStory);
 });
 onUnmounted(() => {
@@ -947,8 +982,10 @@ onUnmounted(() => {
   eventBus.off("popupVideo", handlePopupVideo);
   eventBus.off("hidePopup", handlePopupClose);
   eventBus.off("startLoading", handleStartLoading);
-  eventBus.off("oneResourceLoaded", handleOneResourceLoaded);
   eventBus.off("loaded", handleEndLoading);
+  stopCacheStatsPolling();
+  window.removeEventListener("ba-story-resource-update", handleResourceUpdate);
+  window.removeEventListener("ba-story-resource-fatal", handleResourceFatal);
   eventBus.off("replayStory", handleReplayStory);
 });
 function buildTranslatorInfo(translator: string) {
@@ -1086,7 +1123,7 @@ $text-outline: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
   position: absolute;
   overflow: hidden;
   pointer-events: none;
-  font-family: "StoryRemoteFont", "Resource Han Rounded CN Bold", "Resource Han Rounded CN Heavy",
+  font-family: "StoryLocalFont", "Resource Han Rounded CN Bold", "Resource Han Rounded CN Heavy",
     "Resource Han Rounded CN", "Source Han Rounded CN", "Source Han Rounded SC",
     "Gen Jyuu Gothic Bold", "Gen Jyuu Gothic", "Resource Han Rounded CN Medium",
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,
@@ -1419,20 +1456,77 @@ $text-outline: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
     width: 70%;
     object-fit: contain;
   }
-  .loading-log {
+  .loading-resource-panel {
     position: absolute;
-    right: 1rem;
-    bottom: 1rem;
-    text-align: right;
-    .loading-log-item {
-      color: grey;
-    }
-    // .loading-log-item-success {
-    // }
-    .loading-log-item-error {
-      color: #ff3a30;
-    }
+    z-index: 2;
+    top: max(1rem, env(safe-area-inset-top));
+    left: max(1rem, env(safe-area-inset-left));
+    width: min(46vw, 620px);
+    max-width: calc(100% - 2rem);
+    max-height: min(68vh, 620px);
+    overflow: auto;
+    padding: .8rem .9rem;
+    border: 1px solid rgba(143, 190, 224, .5);
+    border-radius: .5rem;
+    background: rgba(4, 12, 24, .82);
+    color: #dcecff;
+    text-align: left;
+    font: 500 clamp(11px, .78vw, 14px)/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+    overscroll-behavior: contain;
   }
+  .loading-resource-heading, .loading-resource-title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .35rem .7rem;
+  }
+  .loading-resource-heading {
+    position: sticky;
+    top: -.8rem;
+    z-index: 1;
+    margin: -.8rem -.9rem .45rem;
+    padding: .7rem .9rem .55rem;
+    border-bottom: 1px solid rgba(143, 190, 224, .35);
+    background: rgba(4, 12, 24, .98);
+    color: #fff;
+  }
+  .loading-resource-heading-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .2rem .65rem; color: #b8d5f2; font-size: .92em; }
+  .loading-resource-progress { margin: 0 0 .6rem; padding: .45rem .55rem .55rem; border: 1px solid rgba(143, 190, 224, .25); border-radius: .3rem; background: rgba(35, 65, 93, .25); }
+  .loading-resource-progress-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .65rem; margin-bottom: .35rem; color: #d6e8fa; }
+  .loading-resource-progress-meta strong { color: #fff; }
+  .loading-resource-progress-meta span { color: #afc7df; }
+  .loading-resource-progress-track { width: 100%; height: 7px; overflow: hidden; border-radius: 99px; background: rgba(190, 214, 238, .2); }
+  .loading-resource-progress-value { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5eb8ff, #8de2b0); transition: width .2s ease; }
+  .loading-resource-item {
+    padding: .45rem 0;
+    border-bottom: 1px solid rgba(143, 190, 224, .17);
+  }
+  .loading-resource-title strong { flex: 1 1 42%; overflow-wrap: anywhere; color: #fff; }
+  .loading-resource-status { flex: 0 0 auto; color: #ffd779; }
+  .is-success .loading-resource-status { color: #8de2b0; }
+  .is-error .loading-resource-status { color: #ff7777; }
+  .loading-resource-attempt { color: #b7c8dd; }
+  .loading-resource-url { margin-top: .18rem; color: #9bb5d2; overflow-wrap: anywhere; word-break: break-all; }
+  .loading-resource-error { margin: .35rem 0 0; padding: .45rem; border-left: 2px solid #ff6969; background: rgba(255, 64, 64, .09); color: #ffb4b4; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+  .loading-resource-empty { padding: .6rem 0; color: #b7c8dd; }
+  .loading-resource-fatal { margin-top: .55rem; padding: .6rem; border: 1px solid rgba(255, 96, 96, .7); border-radius: .35rem; background: rgba(95, 14, 18, .5); color: #ffc1c1; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .loading-resource-fatal-detail { margin: .35rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+  .loading-resource-exit { margin-top: .55rem; padding: .4rem .8rem; border: 1px solid rgba(255, 200, 200, .75); border-radius: .3rem; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; }
+}
+
+
+@media (max-width: 700px) {
+  .loading-container .loading-resource-panel {
+    top: max(.45rem, env(safe-area-inset-top));
+    left: max(.45rem, env(safe-area-inset-left));
+    width: min(74vw, 520px);
+    max-width: calc(100% - .9rem);
+    max-height: 55vh;
+    padding: .55rem .65rem;
+    font-size: 10px;
+  }
+  .loading-container .loading-resource-heading { margin: -.55rem -.65rem .35rem; padding: .5rem .65rem; }
 }
 
 .absolute-container {

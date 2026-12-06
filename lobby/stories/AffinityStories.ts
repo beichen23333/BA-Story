@@ -1,4 +1,4 @@
-import { dataUrl, getResourcesUrl } from "../../shared/utils.ts";
+import { dataUrl, fetchCachedJsonWithRetry, getResourcesUrl } from "../../shared/utils.ts";
 
 export type CostumeLanguage = "cn" | "en" | "kr" | "jp" | "tw" | "th";
 
@@ -42,22 +42,14 @@ function isCostumeExcelItem(value: unknown): value is CostumeExcelItem {
     && ["School", "Club", "NameKr", "NameJp", "NameCn", "NameTw", "NameEn", "ScenarioCharacter"].every((key) => isOptionalStringField(item, key));
 }
 
-/** 读取并缓存 CostumeExcel；请求失败后清除缓存，允许页面重试。 */
+/** 读取并缓存 CostumeExcel；失败结果暂存，点击页面重试按钮时通过 forceRefresh 重发。 */
 export function loadCostumeExcel(forceRefresh = false): Promise<CostumeExcelItem[]> {
   if (forceRefresh) costumeExcelRequest = null;
   if (!costumeExcelRequest) {
-    costumeExcelRequest = fetch(getResourcesUrl("excel", "CostumeExcel.json"))
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json() as Promise<unknown>;
-      })
+    costumeExcelRequest = fetchCachedJsonWithRetry<unknown>(getResourcesUrl("excel", "CostumeExcel.json"), "CostumeExcel.json")
       .then((data) => {
         if (!Array.isArray(data)) throw new Error("INVALID_COSTUME_EXCEL");
         return data.filter(isCostumeExcelItem);
-      })
-      .catch((error: unknown) => {
-        costumeExcelRequest = null;
-        throw error;
       });
   }
   return costumeExcelRequest;

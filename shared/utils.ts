@@ -7,6 +7,138 @@ import { Howl } from "howler";
 // 资源配置与路径
 // ============================================================
 export let dataUrl = "https://res.bluearchive.help/image/ba-all-data";
+const RESOURCE_CACHE_NAME = "ba-story-cache-v9-resources";
+const RESOURCE_FAILURE_COOLDOWN_MS = 30000;
+const resourceFetchPromises = new Map<string, Promise<Response>>();
+const resourceFailureUntil = new Map<string, number>();
+
+/** Normalize cache-busting parameters so the same static Excel file has one persistent cache entry. */
+export function getStableResourceCacheUrl(input: string | URL): string {
+  const url = new URL(String(input), typeof location !== "undefined" ? location.href : "https://localhost/");
+  url.hash = "";
+  url.searchParams.delete("__ba_retry");
+  if (url.hostname === "res.bluearchive.help" && url.pathname.startsWith("/image/ba-all-data/data/")) url.searchParams.delete("t");
+  return url.href;
+}
+
+/** Cache-first GET for stable remote data; no automatic retry means a failed origin is not hammered. */
+export async function fetchCachedResponse(input: string | URL | Request, init: RequestInit = {}): Promise<Response> {
+  const request = input instanceof Request ? new Request(input, init) : new Request(String(input), init);
+  if (request.method !== "GET") return fetch(request);
+  if (typeof caches === "undefined") return fetch(request);
+  const cacheKey = new Request(getStableResourceCacheUrl(request.url), { method: "GET" });
+  let cache: Cache;
+  try { cache = await caches.open(RESOURCE_CACHE_NAME); }
+  catch { return fetch(request); }
+  try {
+    let cached = await cache.match(cacheKey);
+    const key = cacheKey.url;
+    if (cached) {
+      const failedUntil = Number(cached.headers.get("X-BA-Cache-Failed-Until") || 0);
+      if (!failedUntil || failedUntil > Date.now()) return cached;
+      await cache.delete(cacheKey).catch(() => {});
+      cached = undefined;
+    }
+    const cooldownUntil = resourceFailureUntil.get(key) || 0;
+    if (cooldownUntil > Date.now()) throw new Error(`RESOURCE_REQUEST_COOLDOWN:${new URL(key).pathname}`);
+    if (cooldownUntil) resourceFailureUntil.delete(key);
+    let pending = resourceFetchPromises.get(key);
+    if (!pending) {
+      pending = (async () => {
+        const response = await fetch(request, { cache: "no-store" });
+        if ((response.ok || response.type === "opaque") && response.status !== 206) {
+          resourceFailureUntil.delete(key);
+          try { await cache.put(cacheKey, response.clone()); } catch {}
+        } else {
+          const failedUntil = Date.now() + RESOURCE_FAILURE_COOLDOWN_MS;
+          resourceFailureUntil.set(key, failedUntil);
+          try { await cache.put(cacheKey, new Response("资源暂时不可用，请稍后重试。", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "X-BA-Cache-Failed-Until": String(failedUntil) } })); } catch {}
+        }
+        return response;
+      })();
+      resourceFetchPromises.set(key, pending);
+    }
+    try { return (await pending).clone(); }
+    finally { if (resourceFetchPromises.get(key) === pending) resourceFetchPromises.delete(key); }
+  } catch (error) {
+    if (!String((error as Error)?.message || error).startsWith("RESOURCE_REQUEST_COOLDOWN")) {
+      const failedUntil = Date.now() + RESOURCE_FAILURE_COOLDOWN_MS;
+      resourceFailureUntil.set(cacheKey.url, failedUntil);
+      try { await cache.put(cacheKey, new Response("资源暂时不可用，请稍后重试。", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "X-BA-Cache-Failed-Until": String(failedUntil) } })); } catch {}
+    }
+    const cached = await cache.match(cacheKey).catch(() => undefined);
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+export type ResourceLoadReport = {
+  key: string;
+  name: string;
+  url: string;
+  status: "loading" | "success" | "error";
+  attempt: number;
+  maxAttempts: number;
+  error?: string;
+};
+
+/** 将资源加载状态同步到播放器加载清单，包含完整 URL 与最终错误详情。 */
+export function reportResourceLoadState(report: ResourceLoadReport): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("ba-story-resource-update", { detail: report }));
+}
+
+/** 通知播放器资源加载已终止，避免部分资源失败后仍启动剧情。 */
+export function reportResourceLoadFatal(details: unknown): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("ba-story-resource-fatal", { detail: details }));
+}
+
+function formatResourceError(error: unknown, url: string): string {
+  const value = error as { name?: string; message?: string; stack?: string };
+  const message = value?.message || String(error);
+  return [`资源 URL: ${url}`, `错误类型: ${value?.name || "Error"}`, `错误信息: ${message}`, value?.stack || ""].filter(Boolean).join("\n");
+}
+
+function addRetryBypass(url: string, retryNumber: number): string {
+  const next = new URL(url, typeof location !== "undefined" ? location.href : "https://localhost/");
+  next.searchParams.set("__ba_retry", String(retryNumber));
+  return next.href;
+}
+
+/** 缓存优先请求，失败后最多额外直连重试三次；重试请求通过 __ba_retry 绕过 Service Worker 失败冷却缓存。 */
+export async function fetchCachedJsonWithRetry<T = unknown>(input: string | URL | Request, resourceName = "", init: RequestInit = {}): Promise<T> {
+  const originalUrl = input instanceof Request ? input.url : String(input);
+  const name = resourceName || new URL(originalUrl, typeof location !== "undefined" ? location.href : "https://localhost/").pathname.split("/").pop() || originalUrl;
+  const maxAttempts = 4;
+  let lastError: unknown = new Error("未知资源错误");
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const requestUrl = attempt === 1 ? originalUrl : addRetryBypass(originalUrl, attempt - 1);
+    reportResourceLoadState({ key: originalUrl, name, url: originalUrl, status: "loading", attempt, maxAttempts, error: attempt > 1 ? (lastError as Error).message : undefined });
+    try {
+      const response = attempt === 1 ? await fetchCachedResponse(input, init) : await fetch(requestUrl, { ...init, method: "GET", cache: "no-store" });
+      if (!response.ok) {
+        const body = await response.text().catch(() => "");
+        throw new Error(`HTTP ${response.status} ${response.statusText || ""}${body ? `\n响应内容: ${body.slice(0, 4000)}` : ""}`);
+      }
+      const text = await response.text();
+      let data: T;
+      try { data = JSON.parse(text) as T; }
+      catch (error) { throw new Error(`JSON 解析失败: ${(error as Error)?.message || error}\n响应内容: ${text.slice(0, 4000)}`); }
+      reportResourceLoadState({ key: originalUrl, name, url: originalUrl, status: "success", attempt, maxAttempts, error: undefined });
+      return data;
+    } catch (error) {
+      lastError = new Error(formatResourceError(error, requestUrl));
+      if (attempt === maxAttempts) {
+        reportResourceLoadState({ key: originalUrl, name, url: originalUrl, status: "error", attempt, maxAttempts, error: (lastError as Error).message });
+        throw lastError;
+      }
+      await new Promise(resolve => setTimeout(resolve, 250 * attempt));
+    }
+  }
+  throw lastError;
+}
+
 let oggAudioType = "ogg";
 let pcMode = false;
 let otherSoundMap: OtherSoundsUrls = {
@@ -89,8 +221,6 @@ export function getResourcesUrl(type: ResourcesTypes, arg: string): string {
       return `${dataUrl}/UIs/00_Images/Scenario/${arg}`;
     case "scenarioMode":
       return `${dataUrl}/UIs/03_Scenario/05_Mode/${arg}`;
-    case "font":
-      return `${dataUrl}/font/${arg}`;
     case "scenarioScript":
       return `${dataUrl}/data/ScenarioScript/${arg}`;
     case "loadingImage":
@@ -138,15 +268,6 @@ export function getOtherSoundUrls(): string[] {
 // ============================================================
 // 资源预加载配置
 // ============================================================
-export const FONT_FILES: Record<string, string> = {
-  cn: "U-OTF-ShinMGoUpr-DeBold.otf",
-  en: "",
-  kr: "",
-  jp: "",
-  tw: "",
-  th: "",
-};
-
 export const RESOURCE_FILES: Array<{ name: string; type: ResourcesTypes }> = [];
 
 export const AUDIO_FILES = {
@@ -155,13 +276,13 @@ export const AUDIO_FILES = {
   buttonTouch: { name: "UI_Button_Touch.wav", type: "sound" },
 };
 
+// 启动加载页独立字体缓存：与剧情语言字体 StoryLocalFont 分离。
 const FONT_CACHE_NAME = "bluearchive-font-cache-v1";
-
 async function getCachedFontSource(url: string): Promise<{ source: string; objectUrl: string | null }> {
   try {
-    if (typeof caches === "undefined" || typeof fetch !== "function" || typeof URL.createObjectURL !== "function") {
-      return { source: url, objectUrl: null };
-    }
+    if (typeof caches === "undefined" || typeof fetch !== "function" || typeof URL.createObjectURL !== "function") return { source: url, objectUrl: null };
+    // 开发环境绕过持久缓存，避免修改字体资源后仍读取旧内容。
+    if ((window as any).__BA_STORY_DEV_MODE__) return { source: url, objectUrl: null };
     const cache = await caches.open(FONT_CACHE_NAME);
     const request = new Request(url, { method: "GET", mode: "cors", credentials: "omit" });
     let response = await cache.match(request);
@@ -178,7 +299,6 @@ async function getCachedFontSource(url: string): Promise<{ source: string; objec
     return { source: url, objectUrl: null };
   }
 }
-
 export async function loadCachedFontFace(family: string, url: string, descriptors: FontFaceDescriptors = {}): Promise<boolean> {
   const cached = await getCachedFontSource(url);
   const loadFace = async (source: string) => {
@@ -191,19 +311,13 @@ export async function loadCachedFontFace(family: string, url: string, descriptor
     return true;
   } catch {
     if (cached.source === url) return false;
-    try {
-      await loadFace(url);
-      return true;
-    } catch {
-      return false;
-    }
+    try { await loadFace(url); return true; } catch { return false; }
   } finally {
     if (cached.objectUrl) URL.revokeObjectURL(cached.objectUrl);
   }
 }
 
-export async function loadResources(language: string, onProgress?: (progress: number) => void) {
-  const fontFile = FONT_FILES[language];
+export async function loadResources(onProgress?: (progress: number) => void) {
   const total = Object.keys(AUDIO_FILES).length;
   let completed = 0;
   const reportProgress = () => { completed++; onProgress?.(Math.min(99, Math.floor(completed / total * 100))); };
@@ -222,15 +336,6 @@ export async function loadResources(language: string, onProgress?: (progress: nu
     let audio: Howl;
     audio = new Howl({ src: [url], format: format ? [format] : undefined, preload: true, html5: false, onload: () => finish(true, audio), onloaderror: () => finish(false, audio) });
   }));
-  if (fontFile) {
-    void loadCachedFontFace("StoryRemoteFont", getResourcesUrl("font", fontFile)).then((fontLoaded) => {
-      document.documentElement.classList.toggle("remote-font-loaded", fontLoaded);
-    }).catch(() => {
-      document.documentElement.classList.remove("remote-font-loaded");
-    });
-  } else {
-    document.documentElement.classList.remove("remote-font-loaded");
-  }
   const audios = await Promise.all(audioTasks);
   onProgress?.(100);
   return { images: [], audios };

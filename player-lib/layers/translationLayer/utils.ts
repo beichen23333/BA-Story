@@ -17,7 +17,6 @@ import { Language } from "@/types/store";
 const playerStore = usePlayerStore();
 
 export function buildNxAST(rawText: string) {
-  let text: string | undefined = undefined;
   const root: NxAST = {
     tag: "root",
     text: undefined,
@@ -25,15 +24,8 @@ export function buildNxAST(rawText: string) {
     attr: [],
     parent: undefined,
   };
-  let currentParent = root;
-  const stack = [root];
-  let tryCount = 0;
-  while (rawText) {
-    tryCount++;
-    if (tryCount > 30) {
-      console.error("翻译时出现严重错误, rowText=" + rawText);
-      return root;
-    }
+  const stack: NxAST[] = [root];
+  while (rawText.length > 0) {
     const regMatch = rawText.match(/\[[^wa:]/);
     const textEnd = regMatch?.index ?? -1;
     if (textEnd === 0) {
@@ -44,77 +36,72 @@ export function buildNxAST(rawText: string) {
       }
       const endMatch = parseEnd();
       if (endMatch) {
-        next(endMatch[0].length);
-        end();
+        next(endMatch.match.length);
+        end(endMatch.name);
+        continue;
       }
+      // 未识别的方括号语法按普通文本处理，保证解析循环始终前进。
+      chars(rawText[0]);
+      next(1);
     } else if (textEnd > 0) {
-      text = rawText.substring(0, textEnd);
-      if (text) {
-        next(text.length);
-        chars(text);
-      }
+      const text = rawText.substring(0, textEnd);
+      next(text.length);
+      chars(text);
     } else {
-      // 说明是个纯text节点
       chars(rawText);
       next(rawText.length);
     }
   }
+  // 容忍未闭合标签：在文本结束时依次闭合，确保 AST 始终挂回 root。
+  while (stack.length > 1) closeTop();
 
   function parseStart(): NxTagParseResult | undefined {
-    const start = NxTagsObj.find(it => it && rawText.match(it.start));
-    if (!start) {
-      return;
-    }
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const parse = start.start.exec(rawText)!;
-    const res = {
-      name: start.name,
-      attr: parse.filter((_, index) => index > 0),
-    };
-    next(parse[0].length);
-    return res;
+    const tag = NxTagsObj.find(it => it && it.start.test(rawText));
+    if (!tag) return;
+    const match = tag.start.exec(rawText);
+    if (!match) return;
+    const result = { name: tag.name, attr: match.filter((_, index) => index > 0) };
+    next(match[0].length);
+    return result;
   }
-  function parseEnd() {
-    const end = NxTagsObj.find(it => it && rawText.match(it.end));
-    if (!end) {
-      return;
-    }
-    return end.end.exec(rawText);
+  function parseEnd(): { name: TextEffectName; match: string } | undefined {
+    const tag = NxTagsObj.find(it => it && it.end.test(rawText));
+    if (!tag) return;
+    const match = tag.end.exec(rawText);
+    return match ? { name: tag.name, match: match[0] } : undefined;
   }
   function start(parsedStart: NxTagParseResult) {
     const element = createAST(parsedStart);
-
-    currentParent = element;
     stack.push(element);
   }
   function createAST(parsedStart: NxTagParseResult): NxAST {
-    return {
-      tag: parsedStart.name,
-      children: [],
-      attr: parsedStart.attr,
-    };
+    return { tag: parsedStart.name, children: [], attr: parsedStart.attr };
   }
-  function end() {
+  function closeTop() {
+    if (stack.length <= 1) return;
     const element = stack.pop();
-    currentParent = stack[stack.length - 1];
-    if (element && currentParent) {
-      element.parent = currentParent;
-      currentParent.children.push(element);
+    const parent = stack[stack.length - 1] ?? root;
+    if (element) {
+      element.parent = parent;
+      parent.children.push(element);
     }
+  }
+  function end(tagName: TextEffectName) {
+    // 只关闭与当前闭合标签匹配的栈项；若存在错序嵌套，则安全地补闭合中间项。
+    let matchIndex = -1;
+    for (let index = stack.length - 1; index > 0; index--) {
+      if (stack[index].tag === tagName) { matchIndex = index; break; }
+    }
+    if (matchIndex < 1) return; // 孤立闭合标签不能弹出 root。
+    while (stack.length > matchIndex) closeTop();
   }
   function chars(text: string) {
     if (text.length > 0) {
-      currentParent.children.push({
-        tag: "text",
-        children: [],
-        text,
-      });
+      const parent = stack[stack.length - 1] ?? root;
+      parent.children.push({ tag: "text", children: [], text });
     }
   }
-
-  function next(len: number) {
-    rawText = rawText.substring(len);
-  }
+  function next(len: number) { rawText = rawText.substring(len); }
   return root;
 }
 

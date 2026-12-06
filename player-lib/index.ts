@@ -1,7 +1,7 @@
 import * as utils from "../shared/utils.ts";
 import eventBus from "@/eventBus";
 import { initPrivateState, usePlayerStore } from "@/stores";
-import { wait, getOtherSoundUrls } from "../shared/utils.ts";
+import { wait, getOtherSoundUrls, reportResourceLoadFatal, reportResourceLoadState } from "../shared/utils.ts";
 import { EventData, Spine } from "@esotericsoftware/spine-pixi-v7";
 import {
   Application,
@@ -24,7 +24,6 @@ import { PlayerConfigs, StoryUnit } from "@/types/common";
 import { watch } from "vue";
 import { excelApi } from "@/api";
 import type { VideoExcelTableItem } from "@/types/excels";
-import { retry } from "radash";
 // 注册全局 PIXI
 import * as PIXI from "pixi.js";
 // 注册全局 gsap pixi 插件
@@ -52,32 +51,44 @@ let privateState = initPrivateState();
 const unexistL2dSoundEvent = ["sound/Nonomi_MemorialLobby_3_3"];
 
 const assetLoadPromises = new Map<string, Promise<unknown>>();
+const assetFailureCooldown = new Map<string, number>();
+const ASSET_FAILURE_COOLDOWN_MS = 30000;
 let voiceLanguageChangeHandler: ((event: Event) => void) | undefined;
 let storyLanguageChangeHandler: (() => void) | undefined;
 
-export async function checkloadAssetAlias(alias: string, url: string) {
-  if (resourcesLoader.loadedList.includes(alias)) {
-    return Promise.resolve();
+export async function checkloadAssetAlias(alias: string, url: string, trackInStoryLoad = true) {
+  if (resourcesLoader.loadedList.includes(alias)) return Promise.resolve();
+  const cooldownUntil = assetFailureCooldown.get(alias) || 0;
+  if (cooldownUntil > Date.now()) {
+    const error = new Error(`资源处于 30 秒失败冷却期，已停止重复请求。资源 URL: ${url}；资源别名: ${alias}`);
+    reportResourceLoadState({ key: url || alias, name: getAssetName(url || alias), url: url || alias, status: "error", attempt: 4, maxAttempts: 4, error: error.message });
+    const rejected = Promise.reject(error);
+    if (trackInStoryLoad) resourcesLoader.loadTaskList.push(rejected);
+    return rejected;
   }
   let task = assetLoadPromises.get(alias);
   if (!task) {
     task = loadAssetAlias(alias, url).then(result => {
       resourcesLoader.loadedList.push(alias);
+      assetFailureCooldown.delete(alias);
       return result;
+    }).catch(error => {
+      assetFailureCooldown.set(alias, Date.now() + ASSET_FAILURE_COOLDOWN_MS);
+      throw error;
     }).finally(() => {
       assetLoadPromises.delete(alias);
     });
     assetLoadPromises.set(alias, task);
   }
-  resourcesLoader.loadTaskList.push(task);
+  if (trackInStoryLoad) resourcesLoader.loadTaskList.push(task);
   return task;
 }
 
-/** 个人剧情页面复用播放器自身的 Spine 资源 URL 与 Assets 加载流程。 */
+/** 个人剧情页面复用播放器自身的 Spine 资源 URL 与 Assets 加载流程，但不污染之后的剧情资源任务队列。 */
 export async function loadCharacterSpineForPreview(spineResourceName: string): Promise<Spine> {
   const spineUrl = utils.getResourcesUrl("characterSpine", spineResourceName);
   if (!spineUrl) throw new Error("INVALID_CHARACTER_SPINE_RESOURCE");
-  await checkloadAssetAlias(spineUrl, spineUrl);
+  await checkloadAssetAlias(spineUrl, spineUrl, false);
   return Spine.from({ skeleton: spineUrl, atlas: spineUrl.replace(/\.skel$/i, ".atlas") }) as unknown as Spine;
 }
 
@@ -569,6 +580,7 @@ async function loadVideoExcelIfNeeded(story: PlayerConfigs["story"]): Promise<vo
   } catch (error) {
     console.error("Failed to load resource map: VideoExcel", error);
     videoExcelTable.clear();
+    throw error;
   }
 }
 
@@ -826,14 +838,18 @@ export const resourcesLoader = {
    */
   load(callback: () => void) {
     let hasLoad = false;
-    Promise.allSettled(this.loadTaskList).then(() => {
-      //当chrome webgl inspector打开时可能导致callback被执行两次
-      if (!hasLoad) {
-        this.loadTaskList.splice(0, this.loadTaskList.length);
-        this.loadedList.splice(0, this.loadedList.length);
-        hasLoad = true;
-        callback();
+    Promise.allSettled(this.loadTaskList).then(results => {
+      if (hasLoad) return;
+      hasLoad = true;
+      const failures = results.filter((result): result is PromiseRejectedResult => result.status === "rejected").map(result => String((result.reason as Error)?.message || result.reason));
+      this.loadTaskList.splice(0, this.loadTaskList.length);
+      this.loadedList.splice(0, this.loadedList.length);
+      if (failures.length) {
+        reportResourceLoadFatal({ message: "剧情资源加载失败，已重试 3 次并停止播放。", failures });
+        storyHandler.errorCallback?.();
+        return;
       }
+      callback();
     });
   },
 
@@ -871,11 +887,9 @@ export const resourcesLoader = {
     for (const emotionName of playerStore.emotionResourcesTable.keys()) {
       const emotionSoundName = `SFX_Emoticon_Motion_${emotionName}`;
       // eslint-disable-next-line max-len
-      this.loadTaskList.push(
-        checkloadAssetAlias(
-          emotionSoundName,
-          utils.getResourcesUrl("emotionSound", emotionSoundName)
-        )
+      checkloadAssetAlias(
+        emotionSoundName,
+        utils.getResourcesUrl("emotionSound", emotionSoundName)
       );
     }
   },
@@ -894,19 +908,11 @@ export const resourcesLoader = {
   /**
    * 添加l2d语音
    */
-  loadL2dVoice(audioEvents: EventData[]) {
+  async loadL2dVoice(audioEvents: EventData[]): Promise<void> {
     const audios = audioEvents
-      .filter(it => {
-        return (
-          it.name.includes("MemorialLobby") &&
-          !unexistL2dSoundEvent.includes(it.name)
-        );
-      })
+      .filter(it => it.name.includes("MemorialLobby") && !unexistL2dSoundEvent.includes(it.name))
       .map(it => utils.getResourcesUrl("l2dVoice", it.name));
-    // 预载 L2D 语音资源
-    for (const audio of audios) {
-      this.loadTaskList.push(checkloadAssetAlias(audio, audio));
-    }
+    await Promise.all(audios.map(audio => checkloadAssetAlias(audio, audio, false)));
   },
 
   /**
@@ -914,9 +920,7 @@ export const resourcesLoader = {
    */
   addOtherSounds() {
     const otherSoundUrls = getOtherSoundUrls();
-    for (const url of otherSoundUrls) {
-      this.loadTaskList.push(checkloadAssetAlias(url, url));
-    }
+    for (const url of otherSoundUrls) checkloadAssetAlias(url, url);
   },
 
   /**
@@ -1010,6 +1014,7 @@ export const resourcesLoader = {
         })
         .catch(error => {
           notifyExcelResult(name, false, error);
+          throw error;
         })
     );
 
@@ -1333,67 +1338,55 @@ async function loadAssetAlias(alias: string, src: string) {
 
 type IAddOptions = { src: string; alias: string };
 
-async function loadAsset(param: IAddOptions) {
-  // param: {
-  //   "src": "xxx/Emoticon_Balloon_N.png",
-  //   "alias": "Emoticon_Balloon_N.png"
-  // }
-  function getResourceName(): string {
-    return lastName(param.alias ?? param.src ?? "");
-  }
-  function lastName(source: string) {
-    return source.substring(source.lastIndexOf("/") + 1);
-  }
+function getAssetName(source: string): string {
+  try { return decodeURIComponent(new URL(source).pathname.split("/").pop() || source); }
+  catch { return source.substring(source.lastIndexOf("/") + 1); }
+}
 
-  return retry(
-    {
-      times: 3,
-      delay: 1000,
-    },
-    async () => {
-      if (/\.(ogg|mp3|wav|mpeg)$/i.test(param.src)) {
-        return Assets.backgroundLoad(param.src); // 后台加载声音资源，不要阻塞真正重要的视觉资源加载
-      } else if (/\.skel$/.test(param.src)) {
-        // 是 spine 资源，显式猜测 atlas 路径并创建 bundle
-        const atlasUrl = param.src.replace(/\.skel$/, ".atlas");
-        // 添加 spine 和 atlas 资源
-        await Assets.load({ src: atlasUrl, alias: atlasUrl });
+function getRetryAssetUrl(source: string, attempt: number): string {
+  if (attempt === 1) return source;
+  const url = new URL(source, window.location.href);
+  url.searchParams.set("__ba_retry", String(attempt - 1));
+  return url.href;
+}
 
-        await Assets.load(param); // 需要 await 完成后才能加载出东西
-
-        // 创建 Spine 实例，从实例中读取出 L2D 音频资源进行预载
-        const spine = Spine.from({ skeleton: param.src, atlas: atlasUrl }); // 会报 warning，无伤大雅
-        const eventsList = spine.state.data.skeletonData.events;
-        if (eventsList && Array.isArray(eventsList)) {
-          resourcesLoader.loadL2dVoice(eventsList);
-        }
+async function loadPixiAssetWithRetry(alias: string, source: string): Promise<unknown> {
+  const maxAttempts = 4;
+  let lastError: unknown = new Error("未知资源错误");
+  const name = getAssetName(source);
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const requestUrl = getRetryAssetUrl(source, attempt);
+    reportResourceLoadState({ key: source, name, url: source, status: "loading", attempt, maxAttempts, error: attempt > 1 ? (lastError as Error).message : undefined });
+    try {
+      const result = await Assets.load({ src: requestUrl, alias });
+      reportResourceLoadState({ key: source, name, url: source, status: "success", attempt, maxAttempts, error: undefined });
+      eventBus.emit("oneResourceLoaded", { type: "success", resourceName: name });
+      return result;
+    } catch (error) {
+      const value = error as { name?: string; message?: string; stack?: string };
+      const detail = [`资源 URL: ${requestUrl}`, `错误类型: ${value?.name || "Error"}`, `错误信息: ${value?.message || String(error)}`, value?.stack || ""].filter(Boolean).join("\n");
+      lastError = new Error(detail);
+      if (attempt === maxAttempts) {
+        reportResourceLoadState({ key: source, name, url: source, status: "error", attempt, maxAttempts, error: detail });
+        eventBus.emit("oneResourceLoaded", { type: "fail", resourceName: name });
+        throw lastError;
       }
-      // 其他资源
-      return Assets.load(param);
+      console.warn(`[资源加载重试 ${attempt}/${maxAttempts - 1}] ${source}`, error);
+      await wait(250 * attempt);
     }
-  )
-    .then(res => {
-      eventBus.emit("oneResourceLoaded", {
-        type: "success",
-        resourceName: getResourceName(),
-      });
-      return res;
-    })
-    .catch(err => {
-      if (err.message?.includes("ERR_HTTP2_PROTOCOL_ERROR")) {
-        console.error(`网络连接错误(${param.alias})：${err.message}`);
-      }
-      if (err.message?.includes("404")) {
-        // 资源不存在，可以直接返回了
-        console.error(`资源不存在: ${param.alias}`);
-        return null;
-      }
+  }
+  throw lastError;
+}
 
-      eventBus.emit("oneResourceLoaded", {
-        type: "fail",
-        resourceName: getResourceName(),
-      });
-      console.error(err);
-      throw err;
-    });
+async function loadAsset(param: IAddOptions) {
+  if (/\.skel(?:[?#]|$)/i.test(param.src)) {
+    const atlasUrl = param.src.replace(/\.skel(?:[?#].*)?$/i, ".atlas");
+    await loadPixiAssetWithRetry(atlasUrl, atlasUrl);
+    const result = await loadPixiAssetWithRetry(param.alias, param.src);
+    const spine = Spine.from({ skeleton: param.src, atlas: atlasUrl });
+    const eventsList = spine.state.data.skeletonData.events;
+    if (eventsList && Array.isArray(eventsList)) await resourcesLoader.loadL2dVoice(eventsList);
+    return result;
+  }
+  return loadPixiAssetWithRetry(param.alias, param.src);
 }
