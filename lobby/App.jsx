@@ -28,7 +28,7 @@ import { preloadImageResource } from "./utils/preloadResource.ts";
 import { loadCharacterSpineForPreview } from "../player-lib/index.ts";
 
 // 启动和切换界面语言时，按需加载 public/font 中对应的本地字体。
-const LOCAL_LANGUAGE_FONTS = { cn: "FZLanTingYuanS-B-GB.otf", en: "NotoSansTC-Bold.otf", kr: "NotoSansTC-Bold.otf", jp: "ShinMGoUpr-DeBold.otf", tw: "FZLanTYK_ZhongCu.TTF", th: "NotoSansTC-Bold.otf" };
+const LOCAL_LANGUAGE_FONTS = { cn: "FZLanTingYuanS-B-GB.otf", en: "NotoSansTC-Bold.otf", kr: "NotoSansTC-Bold.otf", jp: "ShinMGoUpr-DeBold.otf", tw: "NotoSansTC-Bold.otf", th: "NotoSansTC-Bold.otf" };
 let languageFontRequestId = 0;
 function clearLocalStoryFont() {
   if (typeof document === "undefined") return;

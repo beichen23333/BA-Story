@@ -7,7 +7,7 @@ import { Howl } from "howler";
 // 资源配置与路径
 // ============================================================
 export let dataUrl = "https://res.bluearchive.help/image/ba-all-data";
-const RESOURCE_CACHE_NAME = "ba-story-cache-v9-resources";
+const RESOURCE_CACHE_NAME = "ba-story-cache-v13-resources";
 const RESOURCE_FAILURE_COOLDOWN_MS = 30000;
 const resourceFetchPromises = new Map<string, Promise<Response>>();
 const resourceFailureUntil = new Map<string, number>();
@@ -21,10 +21,11 @@ export function getStableResourceCacheUrl(input: string | URL): string {
   return url.href;
 }
 
-/** Cache-first GET for stable remote data; no automatic retry means a failed origin is not hammered. */
+/** PNG/JSON 使用持久 Cache-First；命中有效缓存时不发起任何网络请求。 */
 export async function fetchCachedResponse(input: string | URL | Request, init: RequestInit = {}): Promise<Response> {
   const request = input instanceof Request ? new Request(input, init) : new Request(String(input), init);
   if (request.method !== "GET") return fetch(request);
+  if (!/\.(png|json)$/i.test(new URL(request.url).pathname)) return fetch(request);
   if (typeof caches === "undefined") return fetch(request);
   const cacheKey = new Request(getStableResourceCacheUrl(request.url), { method: "GET" });
   let cache: Cache;
@@ -45,7 +46,7 @@ export async function fetchCachedResponse(input: string | URL | Request, init: R
     let pending = resourceFetchPromises.get(key);
     if (!pending) {
       pending = (async () => {
-        const response = await fetch(request, { cache: "no-store" });
+        const response = await fetch(request, { ...init, cache: "no-store" });
         if ((response.ok || response.type === "opaque") && response.status !== 206) {
           resourceFailureUntil.delete(key);
           try { await cache.put(cacheKey, response.clone()); } catch {}
@@ -66,8 +67,8 @@ export async function fetchCachedResponse(input: string | URL | Request, init: R
       resourceFailureUntil.set(cacheKey.url, failedUntil);
       try { await cache.put(cacheKey, new Response("资源暂时不可用，请稍后重试。", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "X-BA-Cache-Failed-Until": String(failedUntil) } })); } catch {}
     }
-    const cached = await cache.match(cacheKey).catch(() => undefined);
-    if (cached) return cached;
+    const cachedFallback = await cache.match(cacheKey).catch(() => undefined);
+    if (cachedFallback) return cachedFallback;
     throw error;
   }
 }
@@ -100,43 +101,29 @@ function formatResourceError(error: unknown, url: string): string {
   return [`资源 URL: ${url}`, `错误类型: ${value?.name || "Error"}`, `错误信息: ${message}`, value?.stack || ""].filter(Boolean).join("\n");
 }
 
-function addRetryBypass(url: string, retryNumber: number): string {
-  const next = new URL(url, typeof location !== "undefined" ? location.href : "https://localhost/");
-  next.searchParams.set("__ba_retry", String(retryNumber));
-  return next.href;
-}
-
-/** 缓存优先请求，失败后最多额外直连重试三次；重试请求通过 __ba_retry 绕过 Service Worker 失败冷却缓存。 */
+/** JSON 数据只在本地缓存未命中时请求一次，避免源站故障时连续重试放大流量。 */
 export async function fetchCachedJsonWithRetry<T = unknown>(input: string | URL | Request, resourceName = "", init: RequestInit = {}): Promise<T> {
   const originalUrl = input instanceof Request ? input.url : String(input);
   const name = resourceName || new URL(originalUrl, typeof location !== "undefined" ? location.href : "https://localhost/").pathname.split("/").pop() || originalUrl;
-  const maxAttempts = 4;
-  let lastError: unknown = new Error("未知资源错误");
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const requestUrl = attempt === 1 ? originalUrl : addRetryBypass(originalUrl, attempt - 1);
-    reportResourceLoadState({ key: originalUrl, name, url: originalUrl, status: "loading", attempt, maxAttempts, error: attempt > 1 ? (lastError as Error).message : undefined });
-    try {
-      const response = attempt === 1 ? await fetchCachedResponse(input, init) : await fetch(requestUrl, { ...init, method: "GET", cache: "no-store" });
-      if (!response.ok) {
-        const body = await response.text().catch(() => "");
-        throw new Error(`HTTP ${response.status} ${response.statusText || ""}${body ? `\n响应内容: ${body.slice(0, 4000)}` : ""}`);
-      }
-      const text = await response.text();
-      let data: T;
-      try { data = JSON.parse(text) as T; }
-      catch (error) { throw new Error(`JSON 解析失败: ${(error as Error)?.message || error}\n响应内容: ${text.slice(0, 4000)}`); }
-      reportResourceLoadState({ key: originalUrl, name, url: originalUrl, status: "success", attempt, maxAttempts, error: undefined });
-      return data;
-    } catch (error) {
-      lastError = new Error(formatResourceError(error, requestUrl));
-      if (attempt === maxAttempts) {
-        reportResourceLoadState({ key: originalUrl, name, url: originalUrl, status: "error", attempt, maxAttempts, error: (lastError as Error).message });
-        throw lastError;
-      }
-      await new Promise(resolve => setTimeout(resolve, 250 * attempt));
+  const maxAttempts = 1;
+  reportResourceLoadState({ key: originalUrl, name, url: originalUrl, status: "loading", attempt: 1, maxAttempts });
+  try {
+    const response = await fetchCachedResponse(input, init);
+    if (!response.ok) {
+      const body = await response.text().catch(() => "");
+      throw new Error(`HTTP ${response.status} ${response.statusText || ""}${body ? `\n响应内容: ${body.slice(0, 4000)}` : ""}`);
     }
+    const text = await response.text();
+    let data: T;
+    try { data = JSON.parse(text) as T; }
+    catch (error) { throw new Error(`JSON 解析失败: ${(error as Error)?.message || error}\n响应内容: ${text.slice(0, 4000)}`); }
+    reportResourceLoadState({ key: originalUrl, name, url: originalUrl, status: "success", attempt: 1, maxAttempts });
+    return data;
+  } catch (error) {
+    const lastError = new Error(formatResourceError(error, originalUrl));
+    reportResourceLoadState({ key: originalUrl, name, url: originalUrl, status: "error", attempt: 1, maxAttempts, error: lastError.message });
+    throw lastError;
   }
-  throw lastError;
 }
 
 let oggAudioType = "ogg";
