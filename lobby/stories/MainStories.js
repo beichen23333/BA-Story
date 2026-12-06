@@ -1,5 +1,5 @@
 import { getResourcesUrl } from "../../shared/utils.ts";
-import { FINAL_VOLUME_CHAPTER_1_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_1_EPISODE_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_LIST_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_TITLE_TEXTS, MAIN_STORY_CHAPTER_DESCRIPTION_TEXTS, MAIN_STORY_CHAPTER_TITLE_TEXTS, MAIN_STORY_CHAPTER_TEXTS, MAIN_STORY_VOLUME_DESCRIPTION_TEXTS, MAIN_STORY_VOLUME_TITLE_TEXTS, PROLOGUE_EPISODE_DESCRIPTION_TEXTS, PROLOGUE_EPISODE_SEGMENT_TITLE_TEXTS, PROLOGUE_EPISODE_TITLE_TEXTS } from "../../shared/texts/mainstorytexts.js";
+import { FINAL_VOLUME_CHAPTER_1_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_1_EPISODE_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_LIST_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_3_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_3_EPISODE_LIST_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_3_EPISODE_TITLE_TEXTS, MAIN_STORY_CHAPTER_DESCRIPTION_TEXTS, MAIN_STORY_CHAPTER_TITLE_TEXTS, MAIN_STORY_CHAPTER_TEXTS, MAIN_STORY_VOLUME_DESCRIPTION_TEXTS, MAIN_STORY_VOLUME_TITLE_TEXTS, PROLOGUE_EPISODE_DESCRIPTION_TEXTS, PROLOGUE_EPISODE_SEGMENT_TITLE_TEXTS, PROLOGUE_EPISODE_TITLE_TEXTS } from "../../shared/texts/mainstorytexts.js";
 
 export const MAIN_STORY_VOLUME_CONFIG = [
     { id: "prologue", number: 0, titleKey: 4054753253, descriptionKey: 1557014655, image: "Prologue_Volume_1.png" },
@@ -393,6 +393,29 @@ const FINAL_VOLUME_CHAPTER_2_EPISODE_GROUPS = [
     }
 ];
 
+const FINAL_VOLUME_CHAPTER_3_EPISODE_GROUPS = [
+    { listTitleKey: 3189127080, groupIds: [103010], segments: [{ titleKey: 762919617, descriptionKey: 411556707 }] },
+    { listTitleKey: 2505152766, groupIds: [103020], segments: [{ titleKey: 1367106300, descriptionKey: 2890072437 }] },
+    { listTitleKey: 4194494985, groupIds: [103030], segments: [{ titleKey: 3531850351, descriptionKey: 2437317342 }] },
+    { listTitleKey: 3864681941, groupIds: [103040], segments: [{ titleKey: 267855655, descriptionKey: 1729905057 }] },
+    { listTitleKey: 2563238680, groupIds: [103050, 103055], segments: [{ titleKey: 1811510733, descriptionKey: 2105960912 }, { titleKey: 4076541312, descriptionKey: 1035243973 }] },
+    { listTitleKey: 101736075, groupIds: [103060], segments: [{ titleKey: 3561957851, descriptionKey: 2790127767 }] },
+    { listTitleKey: 2502396845, groupIds: [103070], segments: [{ titleKey: 1997883390, descriptionKey: 1562900906 }] },
+    { listTitleKey: 3098365086, groupIds: [103080], segments: [{ titleKey: 947511423, descriptionKey: 1309794530 }] },
+    { listTitleKey: 1735256128, groupIds: [103090], segments: [{ titleKey: 1095169701, descriptionKey: 3567564752 }] },
+    { listTitleKey: 118471668, groupIds: [103100], segments: [{ titleKey: 1605244826, descriptionKey: 743266950 }] },
+    { listTitleKey: 2875986649, groupIds: [103110], segments: [{ titleKey: 1510466922, descriptionKey: 206962437 }] },
+    { listTitleKey: 1651139013, groupIds: [103120], segments: [{ titleKey: 440319067, descriptionKey: 2333920900 }] },
+    { listTitleKey: 2624237367, groupIds: [103130], segments: [{ titleKey: 3249116561, descriptionKey: 4072004648 }] },
+    { listTitleKey: 2131226747, groupIds: [103140, 103145], segments: [{ titleKey: 535154781, descriptionKey: 2875406175 }] },
+    { listTitleKey: 2439350988, groupIds: [103150], segments: [{ titleKey: 37805264, descriptionKey: 3286452789 }] },
+    { listTitleKey: 2154746735, groupIds: [103160], segments: [{ titleKey: 2495904841, descriptionKey: 2599365756 }] }
+];
+
+const FINAL_VOLUME_CHAPTER_3_GROUP_IDS = FINAL_VOLUME_CHAPTER_3_EPISODE_GROUPS.flatMap((episode) => episode.groupIds);
+if (FINAL_VOLUME_CHAPTER_3_EPISODE_GROUPS.length !== 16) throw new Error("Final Volume Chapter 3 must contain exactly 16 episodes.");
+if (FINAL_VOLUME_CHAPTER_3_GROUP_IDS.length !== 18 || new Set(FINAL_VOLUME_CHAPTER_3_GROUP_IDS).size !== 18) throw new Error("Final Volume Chapter 3 GroupIds must contain 18 unique entries.");
+
 if (FINAL_VOLUME_CHAPTER_2_EPISODE_GROUPS.length !== 21) throw new Error("Final Volume Chapter 2 must contain exactly 21 episodes.");
 const FINAL_VOLUME_CHAPTER_2_GROUP_IDS = FINAL_VOLUME_CHAPTER_2_EPISODE_GROUPS.flatMap((episode) => episode.groupIds);
 if (FINAL_VOLUME_CHAPTER_2_GROUP_IDS.length !== 37 || new Set(FINAL_VOLUME_CHAPTER_2_GROUP_IDS).size !== 37) throw new Error("Final Volume Chapter 2 GroupIds must contain 37 unique entries.");
@@ -439,6 +462,25 @@ export function getFinalVolumeChapter2Episodes(language = "cn") {
         const firstSegment = segments[0];
         const groupIds = [...group.groupIds];
         return { id: `final-chapter-2-episode-${index + 1}`, number: index + 1, key: listTitleRecord.Key, title: getLocalizedRecordText(listTitleRecord, language), selectionTitle: getLocalizedRecordText(listTitleRecord, language), description: firstSegment.description, previewTitle: firstSegment.title, previewDescription: firstSegment.description, GroupId: groupIds[0], GroupIds: groupIds, segments };
+    }).reverse();
+}
+
+
+export function getFinalVolumeChapter3Episodes(language = "cn") {
+    return FINAL_VOLUME_CHAPTER_3_EPISODE_GROUPS.map((group, index) => {
+        const listTitleRecord = FINAL_VOLUME_CHAPTER_3_EPISODE_LIST_TITLE_TEXTS.find((record) => record.Key === group.listTitleKey);
+        if (!listTitleRecord || !Array.isArray(group.groupIds) || !group.groupIds.length || !Array.isArray(group.segments) || !group.segments.length) throw new Error(`Invalid Final Volume Chapter 3 episode at index ${index}.`);
+        const firstSegmentConfig = group.segments[0];
+        const segments = group.groupIds.map((groupId, segmentIndex) => {
+            const segmentConfig = group.segments[segmentIndex] || firstSegmentConfig;
+            const titleRecord = FINAL_VOLUME_CHAPTER_3_EPISODE_TITLE_TEXTS.find((record) => record.Key === segmentConfig.titleKey);
+            const descriptionRecord = FINAL_VOLUME_CHAPTER_3_EPISODE_DESCRIPTION_TEXTS.find((record) => record.Key === segmentConfig.descriptionKey);
+            if (!titleRecord || !descriptionRecord || !Number.isInteger(groupId) || groupId <= 0) throw new Error(`Invalid Final Volume Chapter 3 segment in episode ${index + 1}.`);
+            return { title: getLocalizedRecordText(titleRecord, language), description: getLocalizedRecordText(descriptionRecord, language), GroupId: groupId };
+        });
+        const firstSegment = segments[0];
+        const groupIds = [...group.groupIds];
+        return { id: `final-chapter-3-episode-${index + 1}`, number: index + 1, key: listTitleRecord.Key, title: getLocalizedRecordText(listTitleRecord, language), selectionTitle: getLocalizedRecordText(listTitleRecord, language), description: firstSegment.description, previewTitle: firstSegment.title, previewDescription: firstSegment.description, GroupId: groupIds[0], GroupIds: groupIds, segments };
     }).reverse();
 }
 
