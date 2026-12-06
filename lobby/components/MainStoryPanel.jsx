@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { getFinalStoryVolume, getMainStoryVolumes, getFinalVolumeChapters, getFinalVolumeChapter1Episodes, getPrologueEpisodes } from "../stories/MainStories.js";
+import { getFinalStoryVolume, getMainStoryVolumes, getFinalVolumeChapters, getFinalVolumeChapter1Episodes, getFinalVolumeChapter2Episodes, getPrologueEpisodes } from "../stories/MainStories.js";
 import { MAIN_STORY_UI_TEXTS } from "../../shared/texts/mainstorytexts.js";
 import { MAIN_STORY_RESOURCES } from "../../shared/utils.ts";
 import { MainStoryVolumeCard } from "./MainStoryVolumeCard.jsx";
@@ -40,6 +40,7 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
     const selectedVolume = volumes.find((volume) => volume.id === selectedVolumeId) || volumes[1] || volumes[0];
     const finalChapterDetails = useMemo(() => getFinalVolumeChapters(language), [language]);
     const finalChapterEpisodes = useMemo(() => getFinalVolumeChapter1Episodes(language), [language]);
+    const finalChapter2Episodes = useMemo(() => getFinalVolumeChapter2Episodes(language), [language]);
     const prologueEpisodes = useMemo(() => getPrologueEpisodes(language), [language]);
     const selectedFinalChapter = finalChapterDetails.find((chapter) => chapter.id === selectedFinalChapterId) || finalChapterDetails[0];
     const selectedPrologueChapter = volumes.find((volume) => volume.id === "prologue")?.chapters.find((chapter) => chapter.id === selectedPrologueChapterId);
@@ -208,7 +209,7 @@ export function MainStoryPanel({ language, backLabel, onBack, onPartTwo, onPartO
                 {isFinalChapterPage && selectedFinalChapter && <MainStoryChapterDetailPanel
                     chapter={selectedFinalChapter}
                     chapters={finalChapterDetails}
-                    episodes={selectedFinalChapter.id === "final-chapter-1" ? finalChapterEpisodes : []}
+                    episodes={selectedFinalChapter.id === "final-chapter-1" ? finalChapterEpisodes : selectedFinalChapter.id === "final-chapter-2" ? finalChapter2Episodes : []}
                     language={language}
                     onChapterChange={(chapter) => setSelectedFinalChapterId(chapter.id)}
                     onEpisodeEnter={onEpisodeEnter}

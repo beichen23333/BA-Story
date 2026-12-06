@@ -1,5 +1,5 @@
 import { getResourcesUrl } from "../../shared/utils.ts";
-import { FINAL_VOLUME_CHAPTER_1_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_1_EPISODE_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_TITLE_TEXTS, MAIN_STORY_CHAPTER_DESCRIPTION_TEXTS, MAIN_STORY_CHAPTER_TEXTS, MAIN_STORY_CHAPTER_TITLE_TEXTS, MAIN_STORY_VOLUME_DESCRIPTION_TEXTS, MAIN_STORY_VOLUME_TITLE_TEXTS, PROLOGUE_EPISODE_DESCRIPTION_TEXTS, PROLOGUE_EPISODE_SEGMENT_TITLE_TEXTS, PROLOGUE_EPISODE_TITLE_TEXTS } from "../../shared/texts/mainstorytexts.js";
+import { FINAL_VOLUME_CHAPTER_1_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_1_EPISODE_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_DESCRIPTION_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_LIST_TITLE_TEXTS, FINAL_VOLUME_CHAPTER_2_EPISODE_TITLE_TEXTS, MAIN_STORY_CHAPTER_DESCRIPTION_TEXTS, MAIN_STORY_CHAPTER_TITLE_TEXTS, MAIN_STORY_CHAPTER_TEXTS, MAIN_STORY_VOLUME_DESCRIPTION_TEXTS, MAIN_STORY_VOLUME_TITLE_TEXTS, PROLOGUE_EPISODE_DESCRIPTION_TEXTS, PROLOGUE_EPISODE_SEGMENT_TITLE_TEXTS, PROLOGUE_EPISODE_TITLE_TEXTS } from "../../shared/texts/mainstorytexts.js";
 
 export const MAIN_STORY_VOLUME_CONFIG = [
     { id: "prologue", number: 0, titleKey: 4054753253, descriptionKey: 1557014655, image: "Prologue_Volume_1.png" },
@@ -110,6 +110,293 @@ for (const [index, group] of FINAL_VOLUME_CHAPTER_1_EPISODE_GROUPS.entries()) {
     if (!Array.isArray(group.groupIds) || !group.groupIds.length || group.groupIds.some((groupId) => !Number.isInteger(groupId) || groupId <= 0)) throw new Error(`Final Volume Chapter 1 episode group ${index} must contain valid GroupIds.`);
 }
 
+const FINAL_VOLUME_CHAPTER_2_EPISODE_GROUPS = [
+    {
+        "listTitleKey": 3803357745,
+        "groupIds": [
+            102010,
+            102015
+        ],
+        "segments": [
+            {
+                "titleKey": 4283014959,
+                "descriptionKey": 2829819827
+            }
+        ]
+    },
+    {
+        "listTitleKey": 1574369200,
+        "groupIds": [
+            102020
+        ],
+        "segments": [
+            {
+                "titleKey": 2680676029,
+                "descriptionKey": 25032020
+            }
+        ]
+    },
+    {
+        "listTitleKey": 949590065,
+        "groupIds": [
+            102030
+        ],
+        "segments": [
+            {
+                "titleKey": 2666731161,
+                "descriptionKey": 1645668012
+            }
+        ]
+    },
+    {
+        "listTitleKey": 3413955509,
+        "groupIds": [
+            102040
+        ],
+        "segments": [
+            {
+                "titleKey": 420504687,
+                "descriptionKey": 2800486956
+            }
+        ]
+    },
+    {
+        "listTitleKey": 1430906894,
+        "groupIds": [
+            102050
+        ],
+        "segments": [
+            {
+                "titleKey": 2772818858,
+                "descriptionKey": 2990932553
+            }
+        ]
+    },
+    {
+        "listTitleKey": 2907173906,
+        "groupIds": [
+            102060,
+            102065
+        ],
+        "segments": [
+            {
+                "titleKey": 3423693341,
+                "descriptionKey": 2046452490
+            }
+        ]
+    },
+    {
+        "listTitleKey": 1254665760,
+        "groupIds": [
+            102070,
+            102075
+        ],
+        "segments": [
+            {
+                "titleKey": 1927454599,
+                "descriptionKey": 4210922202
+            }
+        ]
+    },
+    {
+        "listTitleKey": 349240534,
+        "groupIds": [
+            102080,
+            102085
+        ],
+        "segments": [
+            {
+                "titleKey": 3817181433,
+                "descriptionKey": 4286816204
+            }
+        ]
+    },
+    {
+        "listTitleKey": 408346284,
+        "groupIds": [
+            102090,
+            102095
+        ],
+        "segments": [
+            {
+                "titleKey": 3231049307,
+                "descriptionKey": 1633487982
+            }
+        ]
+    },
+    {
+        "listTitleKey": 1209885411,
+        "groupIds": [
+            102100,
+            102105
+        ],
+        "segments": [
+            {
+                "titleKey": 3392176268,
+                "descriptionKey": 2047690688
+            }
+        ]
+    },
+    {
+        "listTitleKey": 3125061453,
+        "groupIds": [
+            102110,
+            102115
+        ],
+        "segments": [
+            {
+                "titleKey": 1895070652,
+                "descriptionKey": 2484586467
+            }
+        ]
+    },
+    {
+        "listTitleKey": 2043655738,
+        "groupIds": [
+            102120,
+            102125
+        ],
+        "segments": [
+            {
+                "titleKey": 874433887,
+                "descriptionKey": 440838892
+            }
+        ]
+    },
+    {
+        "listTitleKey": 1909665108,
+        "groupIds": [
+            102130,
+            102135
+        ],
+        "segments": [
+            {
+                "titleKey": 3984911413,
+                "descriptionKey": 2457016360
+            }
+        ]
+    },
+    {
+        "listTitleKey": 3657994393,
+        "groupIds": [
+            102140,
+            102145
+        ],
+        "segments": [
+            {
+                "titleKey": 1058019105,
+                "descriptionKey": 660632900
+            }
+        ]
+    },
+    {
+        "listTitleKey": 2755128006,
+        "groupIds": [
+            102150,
+            102155
+        ],
+        "segments": [
+            {
+                "titleKey": 3708980353,
+                "descriptionKey": 2859655258
+            }
+        ]
+    },
+    {
+        "listTitleKey": 1566860373,
+        "groupIds": [
+            102160,
+            102165
+        ],
+        "segments": [
+            {
+                "titleKey": 2432640477,
+                "descriptionKey": 2053587049
+            }
+        ]
+    },
+    {
+        "listTitleKey": 581500763,
+        "groupIds": [
+            102170,
+            102175
+        ],
+        "segments": [
+            {
+                "titleKey": 3508513666,
+                "descriptionKey": 1997816141
+            }
+        ]
+    },
+    {
+        "listTitleKey": 147105729,
+        "groupIds": [
+            102180,
+            102185
+        ],
+        "segments": [
+            {
+                "titleKey": 2129916519,
+                "descriptionKey": 277931373
+            },
+            {
+                "titleKey": 1644926925,
+                "descriptionKey": 1124497200
+            }
+        ]
+    },
+    {
+        "listTitleKey": 4141453375,
+        "groupIds": [
+            102190,
+            102195
+        ],
+        "segments": [
+            {
+                "titleKey": 4129642388,
+                "descriptionKey": 1310011068
+            },
+            {
+                "titleKey": 581030933,
+                "descriptionKey": 1263686991
+            }
+        ]
+    },
+    {
+        "listTitleKey": 773760634,
+        "groupIds": [
+            102200,
+            102205
+        ],
+        "segments": [
+            {
+                "titleKey": 3816433260,
+                "descriptionKey": 3712581761
+            },
+            {
+                "titleKey": 3792371391,
+                "descriptionKey": 4154633485
+            }
+        ]
+    },
+    {
+        "listTitleKey": 1450645678,
+        "groupIds": [
+            102210
+        ],
+        "segments": [
+            {
+                "titleKey": 1690517337,
+                "descriptionKey": 1535882269
+            }
+        ]
+    }
+];
+
+if (FINAL_VOLUME_CHAPTER_2_EPISODE_GROUPS.length !== 21) throw new Error("Final Volume Chapter 2 must contain exactly 21 episodes.");
+const FINAL_VOLUME_CHAPTER_2_GROUP_IDS = FINAL_VOLUME_CHAPTER_2_EPISODE_GROUPS.flatMap((episode) => episode.groupIds);
+if (FINAL_VOLUME_CHAPTER_2_GROUP_IDS.length !== 37 || new Set(FINAL_VOLUME_CHAPTER_2_GROUP_IDS).size !== 37) throw new Error("Final Volume Chapter 2 GroupIds must contain 37 unique entries.");
+
 const PROLOGUE_EPISODE_GROUPS = [
     { titleKey: 2063358844, segments: [{ titleKey: 1190451628, descriptionKey: 1058709048, groupId: 11000 }, { titleKey: 2669596529, descriptionKey: 1471825002, groupId: 11001 }] },
     { titleKey: 3927454269, segments: [{ titleKey: 89362963, descriptionKey: 1661247484, groupId: 11002 }, { titleKey: 737161669, descriptionKey: 1938490976, groupId: 11006 }, { titleKey: 2421559898, descriptionKey: 516426802, groupId: 11007 }, { titleKey: 369258066, descriptionKey: 1897585705, groupId: 11003 }, { titleKey: 3240627074, descriptionKey: 3773339621, groupId: 11004 }, { titleKey: 1964993858, descriptionKey: 4155740391, groupId: 11005 }, { titleKey: 2720876549, descriptionKey: 536907202, groupId: 11008 }] }
@@ -120,11 +407,11 @@ function getLocalizedRecordText(record, language) {
 }
 
 export function getFinalVolumeChapters(language = "cn") {
-    return FINAL_VOLUME_CHAPTER_TITLE_TEXTS.map((record, index) => {
-        const descriptionRecord = FINAL_VOLUME_CHAPTER_DESCRIPTION_TEXTS[index];
-        const imageFile = FINAL_VOLUME_CHAPTER_IMAGES[index];
-        const title = getLocalizedRecordText(record, language);
-        return { id: `final-chapter-${index + 1}`, number: index + 1, title, displayTitle: title, titleKey: record.Key, description: getLocalizedRecordText(descriptionRecord, language), descriptionKey: descriptionRecord?.Key, imageFile };
+    return MAIN_STORY_CHAPTER_TEXTS.filter((chapter) => chapter.volumeId === 100).sort((a, b) => a.number - b.number).map((chapter, index) => {
+        const titleRecord = MAIN_STORY_CHAPTER_TITLE_TEXTS.find((record) => record.Key === chapter.titleKey);
+        const descriptionRecord = MAIN_STORY_CHAPTER_DESCRIPTION_TEXTS.find((record) => record.Key === chapter.descriptionKey);
+        const title = getLocalizedRecordText(titleRecord, language);
+        return { id: chapter.id, number: chapter.number, title, displayTitle: title, titleKey: chapter.titleKey, description: getLocalizedRecordText(descriptionRecord, language), descriptionKey: chapter.descriptionKey, imageFile: FINAL_VOLUME_CHAPTER_IMAGES[index] };
     });
 }
 
@@ -134,6 +421,24 @@ export function getFinalVolumeChapter1Episodes(language = "cn") {
         const groupIds = [...group.groupIds];
         const description = group.descriptionIndexes.map((descriptionIndex) => getLocalizedRecordText(FINAL_VOLUME_CHAPTER_1_EPISODE_DESCRIPTION_TEXTS[descriptionIndex], language)).filter(Boolean).join("\n");
         return { id: `final-chapter-1-episode-${groupIds[0]}`, number: index + 1, key: titleRecord.Key, GroupId: groupIds[0], GroupIds: groupIds, title: getLocalizedRecordText(titleRecord, language), description };
+    }).reverse();
+}
+
+export function getFinalVolumeChapter2Episodes(language = "cn") {
+    return FINAL_VOLUME_CHAPTER_2_EPISODE_GROUPS.map((group, index) => {
+        const listTitleRecord = FINAL_VOLUME_CHAPTER_2_EPISODE_LIST_TITLE_TEXTS.find((record) => record.Key === group.listTitleKey);
+        if (!listTitleRecord || !Array.isArray(group.groupIds) || !group.groupIds.length) throw new Error(`Invalid Final Volume Chapter 2 episode at index ${index}.`);
+        const firstSegmentConfig = group.segments[0];
+        const segments = group.groupIds.map((groupId, segmentIndex) => {
+            const segmentConfig = group.segments[segmentIndex] || firstSegmentConfig;
+            const titleRecord = FINAL_VOLUME_CHAPTER_2_EPISODE_TITLE_TEXTS.find((record) => record.Key === segmentConfig.titleKey);
+            const descriptionRecord = FINAL_VOLUME_CHAPTER_2_EPISODE_DESCRIPTION_TEXTS.find((record) => record.Key === segmentConfig.descriptionKey);
+            if (!titleRecord || !descriptionRecord || !Number.isInteger(groupId) || groupId <= 0) throw new Error(`Invalid Final Volume Chapter 2 segment in episode ${index + 1}.`);
+            return { title: getLocalizedRecordText(titleRecord, language), description: getLocalizedRecordText(descriptionRecord, language), GroupId: groupId };
+        });
+        const firstSegment = segments[0];
+        const groupIds = [...group.groupIds];
+        return { id: `final-chapter-2-episode-${index + 1}`, number: index + 1, key: listTitleRecord.Key, title: getLocalizedRecordText(listTitleRecord, language), selectionTitle: getLocalizedRecordText(listTitleRecord, language), description: firstSegment.description, previewTitle: firstSegment.title, previewDescription: firstSegment.description, GroupId: groupIds[0], GroupIds: groupIds, segments };
     }).reverse();
 }
 

@@ -1,5 +1,5 @@
 /* Blue Archive Story resource cache service worker. */
-const CACHE_VERSION = "ba-story-cache-v4";
+const CACHE_VERSION = "ba-story-cache-v5";
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const MAX_ASSET_ENTRIES = 1600;
