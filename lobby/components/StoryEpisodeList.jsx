@@ -1,8 +1,8 @@
 import React from "react";
 import "../styles/story-detail.css";
 
-const fileIcon = "./assets/file.png";
-const blueButton = "./assets/CCG_Img_BtnBlue.png";
+const fileIcon = `${import.meta.env.BASE_URL}assets/Scenario_Icon_Clear.png`;
+const blueButton = `${import.meta.env.BASE_URL}assets/Common_Btn_Blue.png`;
 
 export function StoryEpisodeList({ episodes = [], onEpisodeSelect, enterLabel = "进入", emptyLabel = "暂无可用章节", directEpisodeEntry = false, eventEpisodeEntry = false, selectedEpisodeId = null }) {
     return <div className="story-detail-episode-scroll">

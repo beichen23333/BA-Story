@@ -1,6 +1,8 @@
 import React from "react";
 import { createPortal } from "react-dom";
-import { RotateCw, ArrowUp } from "lucide-react";
+import { ArrowUp } from "lucide-react";
+
+const zoomCharIconUrl = `${import.meta.env.BASE_URL}assets/Common_Icon_ZoomChar.png`;
 
 export function OrientationOverlay({ t, onEnterLandscape, busy = false }) {
   if (typeof document === "undefined") return null;
@@ -8,7 +10,7 @@ export function OrientationOverlay({ t, onEnterLandscape, busy = false }) {
     <div className="orientation-screen" role="dialog" aria-modal="true">
       <div className="orientation-content">
         <div className="orientation-icon">
-          <RotateCw size={44} />
+          <img className="orientation-icon-image" src={zoomCharIconUrl} alt="" draggable="false" />
         </div>
         <div className="orientation-title">{t.rotateTitle}</div>
         <div className="orientation-description">{t.rotateDesc}</div>

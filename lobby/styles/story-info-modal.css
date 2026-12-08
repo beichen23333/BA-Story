@@ -113,7 +113,7 @@
     display: grid;
     place-items: center;
     width: min(205px, 64%);
-    aspect-ratio: 535 / 182;
+    aspect-ratio: 575 / 176;
     max-height: 58px;
     flex: 0 0 auto;
     margin: auto auto 0;

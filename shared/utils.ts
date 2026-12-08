@@ -136,7 +136,7 @@ let otherSoundMap: OtherSoundsUrls = {
 
 /** 根据资源类型和参数生成统一资源地址。 */
 export function getPublicAssetUrl(filename: string): string {
-  return `./assets/${String(filename).replace(/^\/+/, "")}`;
+  return `${import.meta.env.BASE_URL}assets/${String(filename).replace(/^\/+/, "")}`;
 }
 
 export const MAIN_STORY_RESOURCES = {
@@ -147,10 +147,10 @@ export const MAIN_STORY_RESOURCES = {
   finalVolumeBackground: () => getResourcesUrl("scenarioMode", "Main_VolumeF_Bg.png"),
   finalVolumeImage: () => getResourcesUrl("scenarioMode", "Main_Volume_100.png"),
   volumeDecoration: () => getResourcesUrl("scenarioMode", "Main_Volume_Deco.png"),
-  finalChapterButton: () => getPublicAssetUrl("CCG_Img_BtnBlue.png"),
+  finalChapterButton: () => getPublicAssetUrl("Common_Btn_Blue.png"),
   chapterImage: (filename: string) => getResourcesUrl("scenarioMode", filename),
-  storyFileIcon: () => getPublicAssetUrl("file.png"),
-  partSwitchIcon: () => getPublicAssetUrl("main-story-series-switch.svg"),
+  storyFileIcon: () => getPublicAssetUrl("Scenario_Icon_Clear.png"),
+  partSwitchIcon: () => getPublicAssetUrl("Common_Raid_Jump_Icon.png"),
 };
 
 export function getResourcesUrl(type: ResourcesTypes, arg: string): string {

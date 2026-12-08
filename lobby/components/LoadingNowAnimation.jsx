@@ -105,13 +105,14 @@ function LoadingNowCanvas() {
           ctx.fill();
         }
         ctx.globalAlpha = 1;
-        // Arona, both halos, and the orbiting sparkle remain part of the scene.
+        // Arona 与光环装饰整体右移，缩小角色图标和 Loading now 文本之间的留白。
+        const aronaOffsetX = 50;
         const bob = Math.sin(t * 1.8) * 10;
-        sprite("Arona", 255, 320 + bob, 214, 264, { rotate: Math.sin(t * 1.2) * 0.018 });
-        sprite("Halo", 332, 264 + Math.sin(t * 2.3) * 13, 96, 52, { rotate: Math.sin(t * 1.4) * 0.16, scale: 1 + 0.05 * Math.sin(t * 2.3) });
+        sprite("Arona", 255 + aronaOffsetX, 320 + bob, 214, 264, { rotate: Math.sin(t * 1.2) * 0.018 });
+        sprite("Halo", 332 + aronaOffsetX, 264 + Math.sin(t * 2.3) * 13, 96, 52, { rotate: Math.sin(t * 1.4) * 0.16, scale: 1 + 0.05 * Math.sin(t * 2.3) });
         const heartBeat = 1 + 0.11 * Math.sin(t * 3.2);
-        sprite("Halo_2", 440, 365 + bob * 0.45, 68, 63, { rotate: Math.sin(t * 1.5) * 0.13, scale: heartBeat });
-        sprite("dot", 470 + Math.sin(t * 1.6) * 20, 295 + Math.cos(t * 1.6) * 14, 22, 20, { alpha: 0.62 + 0.3 * Math.sin(t * 3) });
+        sprite("Halo_2", 440 + aronaOffsetX, 365 + bob * 0.45, 68, 63, { rotate: Math.sin(t * 1.5) * 0.13, scale: heartBeat });
+        sprite("dot", 470 + aronaOffsetX + Math.sin(t * 1.6) * 20, 295 + Math.cos(t * 1.6) * 14, 22, 20, { alpha: 0.62 + 0.3 * Math.sin(t * 3) });
         // Loading now letters keep their staggered entrance and gentle wave motion.
         let x = 625;
         const baseline = 492;

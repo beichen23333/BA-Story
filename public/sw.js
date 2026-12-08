@@ -1,5 +1,5 @@
 /* Persistent Cache-First worker for PNG/JSON; all other resources use normal browser loading. */
-const CACHE_VERSION = "ba-story-cache-v13";
+const CACHE_VERSION = "ba-story-cache-v15";
 const RESOURCE_CACHE = `${CACHE_VERSION}-resources`;
 const IS_DEV_RUNTIME = /^(localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\])$/i.test(self.location.hostname) || self.location.hostname.endsWith(".localhost") || /^(dev|staging|test|preview)\./i.test(self.location.hostname) || /^(3000|4173|5173|5174|5500|8080|8081|4200|9000)$/.test(self.location.port);
 const inflightRequests = new Map();

@@ -25,7 +25,7 @@
 .main-story-scene {
     --main-story-progress-height: clamp(15px, 1.65vw, 22px);
     --main-story-progress-bottom: 10.7%;
-    --main-story-final-height: clamp(43.5px, 4.082vw, 53px);
+    --main-story-final-height: clamp(39px, 3.67vw, 48px);
     --main-story-volume-caption-height: clamp(34px, 2.75vw, 42px);
     --main-story-volume-card-width: clamp(200px, 23cqw, 300px);
     --main-story-final-volume-card-width: clamp(400px, 50cqw, 500px);
@@ -413,10 +413,11 @@
 }
 .main-story-part-two-button img {
     display: block;
-    width: 21px;
-    height: 21px;
+    width: 18px;
+    height: 22px;
     flex: 0 0 auto;
     object-fit: contain;
+    filter: brightness(0) saturate(100%) invert(59%) sepia(71%) saturate(594%) hue-rotate(157deg) brightness(91%) contrast(87%);
 }
 .main-story-back-button {
     z-index: 25;
@@ -429,7 +430,7 @@
     bottom: calc(var(--main-story-progress-bottom) + var(--main-story-progress-height) / 2 - var(--main-story-final-height) / 2);
     width: clamp(128px, 12vw, 156px);
     height: var(--main-story-final-height);
-    aspect-ratio: 535 / 182;
+    aspect-ratio: 575 / 176;
     padding: 0;
     border: 0;
     color: #314b70;
@@ -537,7 +538,7 @@
         min-height: var(--main-story-chapter-row-height);
     }
     .main-story-scene {
-        --main-story-final-height: clamp(40px, 4.082vw, 50px);
+        --main-story-final-height: clamp(39px, 3.67vw, 48px);
     }
 }
 @media (prefers-reduced-motion: reduce) {

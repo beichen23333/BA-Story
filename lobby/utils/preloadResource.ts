@@ -14,9 +14,17 @@ export function preloadImageResource(url: string, timeoutMs = 7000): Promise<boo
     };
     const timeout = window.setTimeout(() => finish(false), timeoutMs);
     image.decoding = "async";
-    image.onload = () => finish(true);
+    image.fetchPriority = "high";
+    const finishAfterDecode = () => {
+      if (typeof image.decode !== "function") { finish(image.naturalWidth > 0); return; }
+      image.decode().then(() => finish(image.naturalWidth > 0)).catch(() => finish(image.naturalWidth > 0));
+    };
+    image.onload = finishAfterDecode;
     image.onerror = () => finish(false);
     image.src = url;
-    if (image.complete) finish(image.naturalWidth > 0);
+    if (image.complete) {
+      if (image.naturalWidth > 0) finishAfterDecode();
+      else finish(false);
+    }
   });
 }

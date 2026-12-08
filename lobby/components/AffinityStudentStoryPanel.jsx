@@ -6,6 +6,7 @@ import { StudentSpinePreview } from "./StudentSpinePreview";
 import "../styles/affinity-student-story.css";
 
 const SCHOOL_TEXT_LANGUAGE = { cn: "Cn", tw: "Tw", kr: "Kr", jp: "Jp", en: "En", th: "Th" };
+const blueButtonUrl = `${import.meta.env.BASE_URL}assets/Common_Btn_Blue.png`;
 
 export function AffinityStudentStoryPanel({ student, language = "cn", t, onEpisodeSelect }) {
     if (!student) return null;
@@ -40,7 +41,7 @@ export function AffinityStudentStoryPanel({ student, language = "cn", t, onEpiso
                         <div className="affinity-student-episode-title" title={episode.title}>{episode.title}</div>
                     </div>
                     <button className="affinity-student-episode-enter" type="button" onClick={() => onEpisodeSelect?.(story, episode)} disabled={!Number.isInteger(Number(episode.GroupId)) || Number(episode.GroupId) <= 0} aria-label={`${t.enterEpisode}: ${episode.title}`}>
-                        <img src="./assets/CCG_Img_BtnBlue.png" alt="" draggable="false" />
+                        <img src={blueButtonUrl} alt="" draggable="false" />
                         <span>{t.enterEpisode}</span>
                     </button>
                 </article>)}

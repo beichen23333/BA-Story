@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { Howler } from "howler";
 import { TEXT } from "../shared/texts.js";
@@ -21,7 +21,7 @@ import { StoryDetailPanel } from "./components/StoryDetailPanel";
 import { StoryInfoModal } from "./components/StoryInfoModal";
 import { CLUB_STORY_PAGES } from "./stories/ClubStories.js";
 import { MINI_STORY_PAGES } from "./stories/MiniStories.js";
-import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import StoryPlayer from "./components/StoryPlayerHost";
 import { LoadingNowAnimation } from "./components/LoadingNowAnimation";
 import { preloadImageResource } from "./utils/preloadResource.ts";
@@ -169,6 +169,7 @@ export function App({ active = true } = {}) {
   const [flipDirection, setFlipDirection] = useState("next");
   const pageFlipTimer = useRef(null);
   const sceneTransitionTimer = useRef(null);
+  const sceneEntryTimerRef = useRef(null);
   const blackoutTransitionTokenRef = useRef(0);
   const storyPlayerExitTimerRef = useRef(null);
   const storyPlayerExitLockRef = useRef(false);
@@ -294,6 +295,9 @@ export function App({ active = true } = {}) {
   }, []);
 
   const { portrait, isMobile, showRotatePrompt, enterLandscape, orientationError, orientationBusy, dismissOrientationError } = useOrientation();
+  // 启动阶段必须先完整显示加载进度页；只有资源与字体都就绪后，才允许出现横屏提示。
+  const startupReady = resourcesReady && loadingComplete;
+  const shouldShowOrientationOverlay = startupReady && (showRotatePrompt || portrait);
   const t = TEXT[language];
   const audioRef = useRef(null);
   const buttonTouchAudioRef = useRef(null);
@@ -360,8 +364,8 @@ export function App({ active = true } = {}) {
     }
   };
 
-  // 使用原版 Loading 组件的 GSAP 跳动与角色切换逻辑。
-  useEffect(() => {
+  // 使用 useLayoutEffect 在首帧绘制前启动 GSAP，避免加载角色先静止显示一帧再跳动。
+  useLayoutEffect(() => {
     if ((loadingComplete && resourcesReady) || !loadingAvatarRef.current) return;
     let skipRepeat = false;
     const tween = gsap.from(loadingAvatarRef.current, {
@@ -409,6 +413,14 @@ export function App({ active = true } = {}) {
     let alive = true;
     setLoadingProgress(0);
     setLoadingComplete(false);
+    // 首次加载阶段预加载并解码横屏图标及剧情播放器按钮；页面/弹窗开始显示前确保贴图已可绘制。
+    const assetBase = import.meta.env.BASE_URL;
+    const criticalUiImages = ["Common_Icon_ZoomChar.png", "Common_Btn_Blue.png", "Common_Btn_Gray.png"].map(name => `${assetBase}assets/${name}`);
+    const criticalUiImagesReady = Promise.all(criticalUiImages.map(async url => {
+      const loaded = await preloadImageResource(url, 7000);
+      if (!loaded) console.warn(`[UI 贴图预加载失败] ${url}`);
+      return loaded;
+    }));
     loadResources((progress) => {
       if (alive) {
         loadingProgressRef.current = progress;
@@ -422,7 +434,8 @@ export function App({ active = true } = {}) {
       if (themeAudio) { themeAudio.loop(true); audioRef.current = themeAudio; }
       if (finalVolumeAudio) { finalVolumeAudio.loop(true); finalVolumeAudioRef.current = finalVolumeAudio; }
       if (buttonTouchAudio) buttonTouchAudioRef.current = buttonTouchAudio;
-    }).finally(() => {
+    }).finally(async () => {
+      await criticalUiImagesReady;
       if (alive) {
         setLoadingProgress(100);
         setLoadingComplete(true);
@@ -472,25 +485,32 @@ export function App({ active = true } = {}) {
       if (pageFlipTimer.current) window.clearTimeout(pageFlipTimer.current);
       blackoutTransitionTokenRef.current += 1;
       if (sceneTransitionTimer.current) window.clearTimeout(sceneTransitionTimer.current);
+      if (sceneEntryTimerRef.current) window.clearTimeout(sceneEntryTimerRef.current);
       if (storyPlayerExitTimerRef.current) window.clearTimeout(storyPlayerExitTimerRef.current);
       if (menuBgmTransitionTimerRef.current) window.clearTimeout(menuBgmTransitionTimerRef.current);
     };
   }, []);
 
-  // 入场动效管理：横屏就绪、由竖屏转横屏、或切换回当前页面时播放非线性入场动画
-  useEffect(() => {
+  // 入场动效在浏览器绘制前触发：避免横屏变化后先绘制一帧静态页面，再由普通 useEffect 启动动画。
+  useLayoutEffect(() => {
     if (!resourcesReady || portrait || !active) {
       setSceneEntering(false);
       return;
     }
-
     setSceneEntering(true);
-    const timer = setTimeout(() => {
-      setSceneEntering(false);
-    }, 850);
-
-    return () => clearTimeout(timer);
+    const timer = window.setTimeout(() => setSceneEntering(false), 850);
+    return () => window.clearTimeout(timer);
   }, [resourcesReady, portrait, active]);
+
+  // 首页返回动画在黑幕仍完全遮挡时预先启动，避免首次揭示页面时出现静止帧。
+  const startSceneEntryAnimation = () => {
+    if (sceneEntryTimerRef.current) window.clearTimeout(sceneEntryTimerRef.current);
+    setSceneEntering(true);
+    sceneEntryTimerRef.current = window.setTimeout(() => {
+      setSceneEntering(false);
+      sceneEntryTimerRef.current = null;
+    }, 850);
+  };
 
   // 主线卡片点击逻辑：
   // 处于底层（非 active）时点击只切换顺序，不算作有效点击，不触发弹跳；
@@ -519,7 +539,7 @@ export function App({ active = true } = {}) {
   };
 
   // 黑幕下先挂载目标页面并暂停其 CSS 入场动画；预加载完目标资源后再解除暂停并淡出黑幕。
-  const runBlackoutTransition = (switchPage, preloadResources) => {
+  const runBlackoutTransition = (switchPage, preloadResources, onReveal) => {
     clearSceneTransition();
     const transitionToken = blackoutTransitionTokenRef.current;
     const startedAt = Date.now();
@@ -573,8 +593,11 @@ export function App({ active = true } = {}) {
       const remaining = Math.max(0, 650 - (Date.now() - startedAt));
       if (remaining) await delay(remaining);
       if (transitionToken !== blackoutTransitionTokenRef.current) return;
-      // 入场动画从暂停状态恢复，并与黑幕淡出同步开始。
+      // 先在不透明黑幕下启动页面动画，至少经过一次真实绘制后再淡出黑幕；这样用户第一次看见页面时动画已在运行。
       setScenePreloading(false);
+      onReveal?.();
+      await nextPaint();
+      if (transitionToken !== blackoutTransitionTokenRef.current) return;
       setBlackout("fade");
       await delay(260);
       if (transitionToken === blackoutTransitionTokenRef.current) setBlackout("");
@@ -583,8 +606,15 @@ export function App({ active = true } = {}) {
       if (transitionToken === blackoutTransitionTokenRef.current) {
         if (!pageSwitched) { try { setScenePreloading(true); switchPage?.(); pageSwitched = true; } catch (switchError) { console.error("黑屏过渡切页失败：", switchError); } }
         setScenePreloading(false);
-        setBlackout("fade");
-        sceneTransitionTimer.current = window.setTimeout(() => { if (transitionToken === blackoutTransitionTokenRef.current) setBlackout(""); sceneTransitionTimer.current = null; }, 260);
+        onReveal?.();
+        sceneTransitionTimer.current = window.setTimeout(() => {
+          if (transitionToken !== blackoutTransitionTokenRef.current) { sceneTransitionTimer.current = null; return; }
+          setBlackout("fade");
+          sceneTransitionTimer.current = window.setTimeout(() => {
+            if (transitionToken === blackoutTransitionTokenRef.current) setBlackout("");
+            sceneTransitionTimer.current = null;
+          }, 260);
+        }, 34);
       }
     });
   };
@@ -597,13 +627,7 @@ export function App({ active = true } = {}) {
         setSelected("");
         setSceneEntering(false);
         setSceneEntryKey((key) => key + 1);
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            setSceneEntering(true);
-            window.setTimeout(() => setSceneEntering(false), 850);
-          });
-        });
-      });
+      }, undefined, startSceneEntryAnimation);
       return;
     }
     detailTransitionLock.current = false;
@@ -612,7 +636,7 @@ export function App({ active = true } = {}) {
     if (workStoryOpen || eventStoryOpen) { runBlackoutTransition(() => { setWorkStoryOpen(false); setEventStoryOpen(false); setArchiveOpen(true); setStoryPageIndex(0); }); return; }
     if (affinityStoryOpen && selectedAffinityStudent) { if (affinityStudentTransitionLock.current) return; affinityStudentTransitionLock.current = true; runBlackoutTransition(() => { setSelectedAffinityStudent(null); affinityStudentTransitionLock.current = false; }); return; }
     if (affinityStoryOpen) { if (pageFlipTimer.current) window.clearTimeout(pageFlipTimer.current); pageFlipTimer.current = null; setFlipPhase(""); setStoryPageIndex(0); runBlackoutTransition(() => { setAffinityStoryOpen(false); setArchiveOpen(true); }); return; }
-    if (archiveOpen) { runBlackoutTransition(() => { setArchiveOpen(false); setSelected(""); setActiveMain(1); setStoryTransitionPending(false); setSceneEntering(false); setSceneEntryKey((key) => key + 1); requestAnimationFrame(() => { setSceneEntering(true); window.setTimeout(() => setSceneEntering(false), 850); }); }); return; }
+    if (archiveOpen) { runBlackoutTransition(() => { setArchiveOpen(false); setSelected(""); setActiveMain(1); setStoryTransitionPending(false); setSceneEntering(false); setSceneEntryKey((key) => key + 1); }, undefined, startSceneEntryAnimation); return; }
     setClubDetailOpen(false);
     setSelectedStory(null);
     setStoryInfoSelection(null);
@@ -631,11 +655,7 @@ export function App({ active = true } = {}) {
       setStoryPageIndex(0);
       setSceneEntering(false);
       setSceneEntryKey((key) => key + 1);
-      requestAnimationFrame(() => {
-        setSceneEntering(true);
-        window.setTimeout(() => setSceneEntering(false), 850);
-      });
-    });
+    }, undefined, startSceneEntryAnimation);
   };
 
   // 翻页时先显示空白纸面，再翻动右半页；切换数据后禁用卡片入场动画，避免旧页残影与延迟显示。
@@ -855,16 +875,16 @@ export function App({ active = true } = {}) {
         <button className="story-list-back-button archive-back-button" type="button" onClick={returnToScenarioMenu} aria-label={t.back}><ArrowLeft size={34} strokeWidth={2.3} /></button>
         <div style={{ display: selectedAffinityStudent ? "none" : "contents" }}>
           <AffinityStoryPanel t={t} language={language} pageIndex={storyPageIndex} flipPhase={flipPhase} flipDirection={flipDirection} onPageCountChange={setAffinityPageCount} onPageReset={() => setStoryPageIndex(0)} onStudentSelect={openAffinityStudent} onStudentClickSound={playButtonTouchSound} />
-          {storyPageIndex > 0 && <button className={`story-list-prev-page-button affinity-story-prev-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("previous")} aria-label={t.previousPage} disabled={Boolean(flipPhase)}><ChevronLeft size={43} strokeWidth={2.7} /></button>}
-          {storyPageIndex < affinityPageCount - 1 && <button className={`story-list-next-button affinity-story-next-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("next")} aria-label={t.nextPage} disabled={Boolean(flipPhase)}><ChevronRight size={43} strokeWidth={2.7} /></button>}
+          {storyPageIndex > 0 && <button className={`story-list-prev-page-button affinity-story-prev-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("previous")} aria-label={t.previousPage} disabled={Boolean(flipPhase)}><img className="story-page-arrow-icon" src="./assets/Common_Btn_Arrow.png" alt="" draggable="false" /></button>}
+          {storyPageIndex < affinityPageCount - 1 && <button className={`story-list-next-button affinity-story-next-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("next")} aria-label={t.nextPage} disabled={Boolean(flipPhase)}><img className="story-page-arrow-icon is-next" src="./assets/Common_Btn_Arrow.png" alt="" draggable="false" /></button>}
         </div>
         {selectedAffinityStudent && <AffinityStudentStoryPanel student={selectedAffinityStudent} language={language} t={t} onEpisodeSelect={(story, episode) => { stopMenuAudio(); playButtonTouchSound(); void loadAndPlayEpisode(story, episode); }} />}
       </>}
       {(workStoryOpen || eventStoryOpen) && !workDetailOpen && <>
         <button className="story-list-back-button archive-back-button" type="button" onClick={returnToScenarioMenu} aria-label={t.back}><ArrowLeft size={34} strokeWidth={2.3} /></button>
         <StoryListPanel pageIndex={storyPageIndex} language={language} flipPhase={flipPhase} flipDirection={flipDirection} onStorySelect={(story) => openWorkDetail(story, eventStoryOpen ? "event" : "work")} onCardClickSound={playButtonTouchSound} storyType={eventStoryOpen ? "event" : "work"} userName={userName} />
-        {storyPageIndex > 0 && <button className={`story-list-prev-page-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("previous")} aria-label={t.previousPage} disabled={Boolean(flipPhase)}><ChevronLeft size={43} strokeWidth={2.7} /></button>}
-        {storyPageIndex < (eventStoryOpen ? EVENT_STORY_PAGES_BY_PAGE.length : WORK_STORY_PAGES_BY_PAGE.length) - 1 && <button className={`story-list-next-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("next")} aria-label={t.nextPage} disabled={Boolean(flipPhase)}><ChevronRight size={43} strokeWidth={2.7} /></button>}
+        {storyPageIndex > 0 && <button className={`story-list-prev-page-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("previous")} aria-label={t.previousPage} disabled={Boolean(flipPhase)}><img className="story-page-arrow-icon" src="./assets/Common_Btn_Arrow.png" alt="" draggable="false" /></button>}
+        {storyPageIndex < (eventStoryOpen ? EVENT_STORY_PAGES_BY_PAGE.length : WORK_STORY_PAGES_BY_PAGE.length) - 1 && <button className={`story-list-next-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("next")} aria-label={t.nextPage} disabled={Boolean(flipPhase)}><img className="story-page-arrow-icon is-next" src="./assets/Common_Btn_Arrow.png" alt="" draggable="false" /></button>}
       </>}
       {(workStoryOpen || eventStoryOpen) && workDetailOpen && <>
         <button className="story-list-back-button archive-back-button" type="button" onClick={closeWorkDetail} aria-label={t.back}><ArrowLeft size={34} strokeWidth={2.3} /></button>
@@ -874,8 +894,8 @@ export function App({ active = true } = {}) {
       {groupStoryOpen && !clubDetailOpen && (<>
         <button className="story-list-back-button" type="button" onClick={returnToScenarioMenu} aria-label={t.back}><ArrowLeft size={34} strokeWidth={2.3} /></button>
         <StoryListPanel pageIndex={storyPageIndex} language={language} flipPhase={flipPhase} flipDirection={flipDirection} onStorySelect={(story) => openStoryDetail(story, miniStoryMode ? "mini" : "club")} onCardClickSound={playButtonTouchSound} storyType={miniStoryMode ? "mini" : "club"} userName={userName} />
-        {storyPageIndex > 0 && <button className={`story-list-prev-page-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("previous")} aria-label={t.previousPage} disabled={Boolean(flipPhase)}><ChevronLeft size={43} strokeWidth={2.7} /></button>}
-        {storyPageIndex < (miniStoryMode ? MINI_STORY_PAGES.length : CLUB_STORY_PAGES.length) - 1 && <button className={`story-list-next-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("next")} aria-label={t.nextPage} disabled={Boolean(flipPhase)}><ChevronRight size={43} strokeWidth={2.7} /></button>}
+        {storyPageIndex > 0 && <button className={`story-list-prev-page-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("previous")} aria-label={t.previousPage} disabled={Boolean(flipPhase)}><img className="story-page-arrow-icon" src="./assets/Common_Btn_Arrow.png" alt="" draggable="false" /></button>}
+        {storyPageIndex < (miniStoryMode ? MINI_STORY_PAGES.length : CLUB_STORY_PAGES.length) - 1 && <button className={`story-list-next-button ${flipPhase ? "is-flipping" : ""}`} type="button" onClick={() => flipStoryPage("next")} aria-label={t.nextPage} disabled={Boolean(flipPhase)}><img className="story-page-arrow-icon is-next" src="./assets/Common_Btn_Arrow.png" alt="" draggable="false" /></button>}
       </>)}
       {groupStoryOpen && clubDetailOpen && <>
         <button className="story-list-back-button" type="button" onClick={closeStoryDetail} aria-label={t.back}><ArrowLeft size={34} strokeWidth={2.3} /></button>
@@ -918,7 +938,7 @@ export function App({ active = true } = {}) {
         </div>
       </div>}
       {blackout && <div className={`story-scene-blackout ${blackout === "fade" || blackout === "player-fade" ? "is-fading" : "is-cover"} ${blackout.startsWith("player-") ? "story-player-exit-blackout" : ""}`} aria-hidden="true"><LoadingNowAnimation className="loading-now-corner blackout-loading-now" /></div>}
-      {showRotatePrompt && (
+      {shouldShowOrientationOverlay && (
         <OrientationOverlay t={t} onEnterLandscape={enterLandscape} busy={orientationBusy} />
       )}
       {orientationError && <div role="alert" style={{ position: "fixed", left: 16, right: 16, bottom: "max(16px, env(safe-area-inset-bottom))", zIndex: 2147483003, padding: "14px 16px", borderRadius: 10, background: "rgba(25, 31, 42, .96)", color: "#fff", fontSize: 14, lineHeight: 1.5, boxShadow: "0 6px 24px rgba(0,0,0,.3)", overflowWrap: "anywhere" }}><div>{orientationError}</div><button type="button" onClick={dismissOrientationError} style={{ marginTop: 8, padding: "5px 12px", border: "1px solid rgba(255,255,255,.45)", borderRadius: 6, background: "transparent", color: "#fff" }}>关闭</button></div>}

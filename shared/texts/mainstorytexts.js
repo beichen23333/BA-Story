@@ -994,9 +994,9 @@ export const MAIN_STORY_UI_TEXTS = {
         Key: 3126885030,
         Kr: "장",
         Jp: "枚",
-        Cn: "章",
+        Cn: "第{number}章",
         En: "Card(s)",
-        Tw: "章",
+        Tw: "第{number}章",
         Th: "ใบ"
     }
 };

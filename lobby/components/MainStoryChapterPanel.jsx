@@ -8,6 +8,10 @@ export function MainStoryChapterPanel({ volume, language, selectedChapterId, onC
     const ui = MAIN_STORY_UI_TEXTS;
     const localeKey = ({ cn: "Cn", en: "En", kr: "Kr", jp: "Jp", tw: "Tw", th: "Th" })[language] || "Cn";
     const heading = volume.title;
+    const chapterLabel = (chapter) => {
+        const suffix = ui.chapterSuffix[localeKey] || ui.chapterSuffix.Cn;
+        return suffix.includes("{number}") ? suffix.replace("{number}", String(chapter.number)) : `${chapter.number}${suffix}`;
+    };
     const selectedChapter = volume.chapters.find((chapter) => chapter.id === selectedChapterId) || volume.chapters[0];
     const { trigger, isBouncing } = useStoryCardTouch((chapter) => { onChapterSelect?.(chapter); onChapterOpen?.(chapter); }, onClickSound);
     const { trigger: triggerFinalChapter, isBouncing: isFinalChapterBouncing } = useStoryCardTouch(onFinalChapterClick, onClickSound);
@@ -33,7 +37,7 @@ export function MainStoryChapterPanel({ volume, language, selectedChapterId, onC
                                 onClick={() => trigger(chapter)}
                                 aria-pressed={selectedChapterId === chapter.id}
                             >
-                                <span className="main-story-chapter-number">{chapter.number}{ui.chapterSuffix[localeKey] || ui.chapterSuffix.Cn}</span>
+                                <span className="main-story-chapter-number">{chapterLabel(chapter)}</span>
                                 <span className="main-story-chapter-title">{chapter.displayTitle}</span>
                             </button>
                         </div>

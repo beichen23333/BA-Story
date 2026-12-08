@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-const blueButton = "./assets/CCG_Img_BtnBlue.png";
+const blueButton = `${import.meta.env.BASE_URL}assets/Common_Btn_Blue.png`;
 import { TEXT } from "../../shared/texts.js";
 import { replaceUserNameText } from "../../shared/utils.ts";
 import "../styles/story-info-modal.css";

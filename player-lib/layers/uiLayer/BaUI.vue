@@ -16,6 +16,7 @@ import "./userInteract";
 import { useUiState } from "@/stores/state";
 import { getUiI18n } from "./utils";
 
+const publicAssetBase = import.meta.env.BASE_URL;
 const showSummary = ref(false);
 const showStoryLog = ref(false);
 const showSetting = ref(false);
@@ -308,7 +309,7 @@ function getI18n(key: string) {
             @mouseup="handleBtnMouseUp"
             @mouseleave="handleBtnMouseUp"
           >
-            <img draggable="false" :src="'./assets/setting.svg'" />
+            <img draggable="false" :src="`${publicAssetBase}assets/Common_Icon_Option.png`" />
           </button>
           <button
             class="button-nostyle ba-menu-option"
@@ -319,7 +320,7 @@ function getI18n(key: string) {
             @mouseup="handleBtnMouseUp"
             @mouseleave="handleBtnMouseUp"
           >
-            <img draggable="false" :src="'./assets/menu.svg'" />
+            <img draggable="false" :src="`${publicAssetBase}assets/Common_Log_Icon.png`" />
           </button>
           <button
             class="button-nostyle ba-menu-option"
@@ -330,7 +331,7 @@ function getI18n(key: string) {
             @mouseup="handleBtnMouseUp"
             @mouseleave="handleBtnMouseUp"
           >
-            <img draggable="false" :src="'./assets/fast-forward.svg'" />
+            <img draggable="false" :src="`${publicAssetBase}assets/fast-forward.svg`" />
           </button>
         </div>
       </Transition>
@@ -357,11 +358,13 @@ function getI18n(key: string) {
         </p>
         <p class="ba-story-summary-skip-prompt">{{ getI18n("summarySkipPrompt") }}</p>
         <div class="ba-story-summary-button-group">
-          <BaButton size="middle" class="polylight button-summary-cancel" @click="showSummary = false">
-            {{ getI18n("summaryCancel") }}
+          <BaButton size="middle" class="button-summary-cancel" @click="showSummary = false">
+            <img class="ba-story-summary-button-bg" :src="`${publicAssetBase}assets/Common_Btn_Gray.png`" alt="" draggable="false" />
+            <span class="ba-story-summary-button-label">{{ getI18n("summaryCancel") }}</span>
           </BaButton>
           <BaButton size="middle" class="button-summary-confirm" @click="handleSummaryConfirm">
-            {{ getI18n("summaryConfirm") }}
+            <img class="ba-story-summary-button-bg" :src="`${publicAssetBase}assets/Common_Btn_Blue.png`" alt="" draggable="false" />
+            <span class="ba-story-summary-button-label">{{ getI18n("summaryConfirm") }}</span>
           </BaButton>
         </div>
       </div>
@@ -497,7 +500,7 @@ function getI18n(key: string) {
       transition: background-color 0.3s ease-out;
       border-radius: 0.1875em;
       background-color: #2c4565;
-      padding: 0.25em 0.5em;
+      padding: 0.25em 0.15em;
       font-size: 1.5em;
 
       &:hover {
@@ -506,6 +509,11 @@ function getI18n(key: string) {
 
       img {
         display: block;
+        width: 1.5em;
+        height: 1.5em;
+        max-width: 100%;
+        object-fit: contain;
+        margin: 0 auto;
       }
     }
   }
@@ -584,19 +592,46 @@ function getI18n(key: string) {
       margin: 0.42em auto 0.58em;
 
       :deep(.ba-button) {
-        width: 48.5%;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48%;
         min-width: 0;
-        padding: 0.42em 0.82em;
+        min-height: 0;
+        height: auto;
+        aspect-ratio: 575 / 176;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        transform: none;
+        background: transparent;
+        color: #2d4665;
         cursor: pointer;
-        transition: transform 0.15s ease, background-color 0s, color 0s;
+        transition: transform 0.15s ease;
       }
-      :deep(.button-summary-cancel), :deep(.button-summary-cancel:hover), :deep(.button-summary-cancel:active) {
-        background: #ffffff;
+      :deep(.ba-story-summary-button-bg) {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        pointer-events: none;
+      }
+      :deep(.ba-story-summary-button-label) {
+        position: relative;
+        z-index: 1;
         color: #2d4665;
       }
-      :deep(.button-summary-confirm), :deep(.button-summary-confirm:hover), :deep(.button-summary-confirm:active) {
-        background: #25c5e8;
+      :deep(.ba-button.button-summary-cancel), :deep(.ba-button.button-summary-cancel:hover), :deep(.ba-button.button-summary-cancel:active),
+      :deep(.ba-button.button-summary-confirm), :deep(.ba-button.button-summary-confirm:hover), :deep(.ba-button.button-summary-confirm:active) {
+        background: transparent !important;
         color: #2d4665;
+        box-shadow: none !important;
       }
     }
   }
