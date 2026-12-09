@@ -22,7 +22,7 @@ export function MainStoryChapterDetailPanel({ chapter, chapters = [], episodes =
     };
     return (
         <section className="main-story-chapter-detail" aria-label={chapter?.title || "Story chapter"}>
-            <img className="main-story-chapter-detail-art" src={MAIN_STORY_RESOURCES.chapterImage(chapter?.imageFile || "Main_Chapter_100_1.png")} alt="" loading="eager" decoding="async" draggable="false" />
+            {chapter?.imageFile ? <img className="main-story-chapter-detail-art" src={MAIN_STORY_RESOURCES.chapterImage(chapter.imageFile)} alt="" loading="eager" decoding="async" draggable="false" /> : <div className="main-story-chapter-detail-art main-story-chapter-detail-art-placeholder" aria-hidden="true" />}
             <div className="main-story-chapter-detail-art-shade" aria-hidden="true" />
             <div className="main-story-chapter-detail-info">
                 <div className="main-story-chapter-detail-heading">

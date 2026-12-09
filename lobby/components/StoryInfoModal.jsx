@@ -31,7 +31,9 @@ export function StoryInfoModal({ story, episode, language = "cn", onClose, onEnt
       <div className="story-info-body">
         <div className="story-info-episode-title"><span>{episodeNumber}</span><span className="story-info-separator">｜</span><span>{episodeTitle}</span></div>
         <h3 className="story-detail-episodes-heading story-info-reward-heading">{t.episodeSummaryTitle || t.storyRewards}</h3>
-        <p className="story-info-reward-copy">{episodeDescription}</p>
+        <div className="story-info-reward-copy">
+          <p className="story-info-segment-description">{episodeDescription}</p>
+        </div>
         <button className="story-info-enter" type="button" onClick={() => onEnter?.(story, episode)}>
           <img src={blueButton} alt="" draggable="false" />
           <span>{t.enterStory}</span>

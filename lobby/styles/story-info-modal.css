@@ -107,6 +107,17 @@
     text-align: left;
     overflow-wrap: anywhere;
 }
+.story-info-segment-title {
+    margin: 10px 0 4px;
+    color: #303943;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+.story-info-segment-description {
+    margin: 0;
+    white-space: pre-line;
+}
 .story-info-enter {
     position: relative;
     isolation: isolate;

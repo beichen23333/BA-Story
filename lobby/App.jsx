@@ -87,7 +87,7 @@ export function App({ active = true } = {}) {
   const loadAndPlayEpisode = async (story, episode, groupIndex = 0) => {
     const groupIds = Array.isArray(episode?.GroupIds) && episode.GroupIds.length ? episode.GroupIds : [episode?.GroupId];
     const groupId = Number(groupIds[groupIndex]);
-    const url = Number.isInteger(groupId) && groupId > 0 ? getResourcesUrl("scenarioScript", `${groupId}.json`) : "";
+    const url = Number.isInteger(groupId) && groupId !== 0 ? getResourcesUrl("scenarioScript", `${groupId}.json`) : "";
     const requestId = ++storyLoadRequestRef.current;
     setStoryLoading(true);
     setStoryLoadError("");
@@ -914,7 +914,7 @@ export function App({ active = true } = {}) {
         userName={userName}
         storySummary={{
           chapterName: playingStorySelection.episode?.segments?.[playingStorySelection.groupIndex]?.title || playingStorySelection.episode?.title || playingStorySelection.story?.title || "剧情",
-          summary: playingStorySelection.episode?.segments?.[playingStorySelection.groupIndex]?.description || playingStorySelection.episode?.description || `${playingStorySelection.episode?.title || playingStorySelection.story?.title || "剧情"}。`
+          summary: playingStorySelection.episode?.segments?.[playingStorySelection.groupIndex] ? playingStorySelection.episode.segments[playingStorySelection.groupIndex].description : (playingStorySelection.episode?.description || `${playingStorySelection.episode?.title || playingStorySelection.story?.title || "剧情"}。`)
         }}
         startFullScreen={false}
         useMp3={false}

@@ -759,6 +759,9 @@
     user-select: none;
     pointer-events: none;
 }
+.main-story-chapter-detail-art-placeholder {
+    background: radial-gradient(ellipse at 40% 42%, rgba(160,190,210,.52), transparent 58%), linear-gradient(135deg, #d7e3eb 0%, #c5d6e0 48%, #e9edf0 100%);
+}
 .main-story-chapter-detail-art-shade {
     position: absolute;
     z-index: 2;
