@@ -1,4 +1,5 @@
-import { dataUrl, fetchCachedJsonWithRetry, getResourcesUrl } from "../../shared/utils.ts";
+import { dataUrl, getResourcesUrl } from "../../shared/utils.ts";
+import { getDataDBJson } from "../../shared/data/database";
 
 export type CostumeLanguage = "cn" | "en" | "kr" | "jp" | "tw" | "th";
 
@@ -42,11 +43,11 @@ function isCostumeExcelItem(value: unknown): value is CostumeExcelItem {
     && ["School", "Club", "NameKr", "NameJp", "NameCn", "NameTw", "NameEn", "ScenarioCharacter"].every((key) => isOptionalStringField(item, key));
 }
 
-/** 读取并缓存 CostumeExcel；失败结果暂存，点击页面重试按钮时通过 forceRefresh 重发。 */
+/** 从启动时载入的 Data DB 读取 CostumeExcel；forceRefresh 仅重建本模块的解析 Promise。 */
 export function loadCostumeExcel(forceRefresh = false): Promise<CostumeExcelItem[]> {
   if (forceRefresh) costumeExcelRequest = null;
   if (!costumeExcelRequest) {
-    costumeExcelRequest = fetchCachedJsonWithRetry<unknown>(getResourcesUrl("excel", "CostumeExcel.json"), "CostumeExcel.json")
+    costumeExcelRequest = Promise.resolve().then(() => getDataDBJson<unknown>("CostumeExcel.json"))
       .then((data) => {
         if (!Array.isArray(data)) throw new Error("INVALID_COSTUME_EXCEL");
         return data.filter(isCostumeExcelItem);

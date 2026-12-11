@@ -204,7 +204,12 @@
     z-index: 2147483004;
     inset: 0;
     background: #000;
-    pointer-events: none;
+    /* 黑幕必须成为真实输入屏障，禁止点击/触摸穿透到下层剧情页面。 */
+    pointer-events: auto;
+    touch-action: none;
+    overscroll-behavior: contain;
+    user-select: none;
+    -webkit-user-select: none;
     opacity: 1;
     transition: opacity .22s ease;
 }

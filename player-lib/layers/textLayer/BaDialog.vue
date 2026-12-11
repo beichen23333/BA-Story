@@ -60,7 +60,7 @@
       <div
         ref="nextEpisodeContainer"
         class="next-episode-container absolute-container"
-        @click="endPlay"
+        @click.stop
         v-if="showNextEpisode"
       >
         <div class="next-episode-cover" />
@@ -68,6 +68,7 @@
       </div>
       <div
         class="to-be-continued-container absolute-container"
+        @click.stop
         v-if="showToBeContinue"
       >
         <div ref="toBeContinuedBg0" class="to-be-continued-bg0" />
@@ -357,10 +358,6 @@ function setNextEpisodeTransitionActive(active: boolean) {
 }
 // 打印完成
 const typingComplete = ref<boolean>(false);
-function endPlay() {
-  if (showNextEpisodeLock) return;
-  eventBus.emit("next");
-}
 /**
  * 单击屏幕后触发效果 next或者立即显示当前对话
  */
@@ -1360,7 +1357,12 @@ $text-outline: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
 
 .next-episode-container {
   z-index: $text-layer-z-index + $next-episode-z-index;
-  pointer-events: none;
+  /* 下一話的黑色幕布必须接收输入，不能让点击穿透到对话层触发 next。 */
+  pointer-events: auto;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
 
   .next-episode-cover {
     display: block;
@@ -1380,7 +1382,12 @@ $text-outline: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
 
 .to-be-continued-container {
   z-index: $text-layer-z-index + $to-be-continue-z-index;
-  pointer-events: none;
+  /* To Be Continued 的全屏黑幕必须阻止底层对话点击和触摸滚动。 */
+  pointer-events: auto;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
 
   .to-be-continued-bg0,
   .to-be-continued-bg1 {

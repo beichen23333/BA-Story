@@ -1,27 +1,14 @@
-// Load the application only after the Service Worker takes control, so first-page
-// CSS, images, fonts and player assets are intercepted from the initial app request.
+// 首帧先挂载大厅，让 React 的原有启动动画立即显示；Data DB 在 App 的启动加载阶段并行初始化。
+// Service Worker 注册与持久存储申请放到后台执行，不能阻塞启动动画。
 const workerReady = window.__BA_STORY_SW_READY__;
-if (workerReady) {
-  const controlled = await workerReady.catch(() => false);
+if (workerReady) void workerReady.then((controlled) => {
   if (!controlled) console.warn("资源缓存未接管当前页面；请确认站点使用 HTTPS 或 localhost。");
-}
-try { await navigator.storage?.persist?.(); } catch {}
+}).catch((error) => console.warn("资源缓存初始化失败：", error));
+try { void navigator.storage?.persist?.()?.catch(() => {}); } catch {}
 
-function requestWorkerMessage(type) {
-  return new Promise((resolve, reject) => {
-    const controller = navigator.serviceWorker?.controller;
-    if (!controller || typeof MessageChannel === "undefined") return reject(new Error("Service Worker 未接管页面"));
-    const channel = new MessageChannel();
-    const timeout = setTimeout(() => { channel.port1.close(); reject(new Error("缓存查询超时")); }, 3000);
-    channel.port1.onmessage = event => { clearTimeout(timeout); channel.port1.close(); resolve(event.data); };
-    controller.postMessage({ type }, [channel.port2]);
-  });
-}
-
-// Expose a small diagnostic API in DevTools for verifying persistent cache activity.
-window.__BA_STORY_CACHE__ = {
-  stats: () => requestWorkerMessage("BA_STORY_CACHE_STATS"),
-  clear: () => requestWorkerMessage("BA_STORY_CACHE_CLEAR"),
-};
-
-await import("./lobby/main.jsx");
+void import("./lobby/main.jsx").catch((error) => {
+  console.error("应用入口加载失败：", error);
+  const root = document.getElementById("root") || document.body.appendChild(document.createElement("div"));
+  root.textContent = `应用入口加载失败：${String(error?.message || error)}`;
+  Object.assign(root.style, { minHeight: "100vh", display: "grid", placeItems: "center", padding: "24px", boxSizing: "border-box", color: "#a11", fontFamily: "sans-serif" });
+});

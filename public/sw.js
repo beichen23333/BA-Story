@@ -176,6 +176,11 @@ self.addEventListener("fetch", event => {
     return;
   }
   const url = new URL(request.url);
+  // DB.hash 是数据库版本指针，必须每次直达源站；禁止进入 Cache Storage。
+  if (url.hostname === "res.bluearchive.help" && url.pathname === "/image/ba-all-data/data/DB.hash") {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
   // 手动指定 __ba_retry 时绕过缓存；常规业务读取不会自动重试，避免增加源站压力。
   if (url.searchParams.has("__ba_retry") && isCacheableRequest(request, url)) {
     event.respondWith((async () => {

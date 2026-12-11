@@ -702,9 +702,12 @@ button, select {
     overflow: hidden;
     font-size: 1.5625vw;
     background-color: #fff;
-    background-image: url("https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/loading_bg_pc.ba246778.png");
+    background-image: none;
     background-repeat: no-repeat;
     background-size: cover;
+}
+.loading_wrapper.loading-assets-ready {
+    background-image: url("https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/loading_bg_pc.ba246778.png");
 }
 .loading_wrapper .avatar_img {
     width: 8.3333333333em;
@@ -740,6 +743,38 @@ button, select {
     font-family: TVPS-Vain-Capital-2, sans-serif;
     color: #1289f9;
 }
+.loading_wrapper .progress_wrapper .loading_status {
+    min-height: 1.4em;
+    max-width: min(82vw, 34em);
+    margin-top: .35em;
+    color: rgba(18, 92, 148, .78);
+    font-size: .54em;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.loading_wrapper .loading_error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .65em;
+    max-width: min(82vw, 34em);
+    margin-top: .85em;
+    color: #b42318;
+    font-size: .52em;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.loading_wrapper .loading_error button {
+    border: 0;
+    border-radius: 999px;
+    padding: .55em 1.2em;
+    background: #1289f9;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
 .loading_wrapper .loading_progress_track {
     width: 10em;
     height: .16em;
@@ -766,9 +801,12 @@ button, select {
         height: 100dvh;
         font-size: 4.1666666667vw;
         background-color: #fff;
-        background-image: url("https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/loading_bg_sp.07a2330c.png");
+        background-image: none;
         background-repeat: no-repeat;
         background-size: cover;
+    }
+    .loading_wrapper.loading-assets-ready {
+        background-image: url("https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/loading_bg_sp.07a2330c.png");
     }
     .loading_wrapper .avatar_img {
         width: 8em;

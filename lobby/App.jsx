@@ -2,7 +2,8 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { Howler } from "howler";
 import { TEXT } from "../shared/texts.js";
-import { LANGUAGE_HTML_MAP, MAIN_STORY_RESOURCES, dataUrl, fetchCachedJsonWithRetry, getResourcesUrl, loadResources } from "../shared/utils.ts";
+import { LANGUAGE_HTML_MAP, MAIN_STORY_RESOURCES, dataUrl, getResourcesUrl, loadResources, loadCachedFontFace } from "../shared/utils.ts";
+import { getDataDBJson, initializeDataDB } from "../shared/data/database";
 import { useOrientation } from "./hooks/useOrientation";
 import { useClickEffect } from "./hooks/useClickEffect";
 import { Header } from "./components/Header";
@@ -23,12 +24,23 @@ import { CLUB_STORY_PAGES } from "./stories/ClubStories.js";
 import { MINI_STORY_PAGES } from "./stories/MiniStories.js";
 import { ArrowLeft } from "lucide-react";
 import StoryPlayer from "./components/StoryPlayerHost";
-import { LoadingNowAnimation } from "./components/LoadingNowAnimation";
+import { LoadingNowAnimation, preloadLoadingNowAssets } from "./components/LoadingNowAnimation";
 import { preloadImageResource } from "./utils/preloadResource.ts";
 import { loadCharacterSpineForPreview } from "../player-lib/index.ts";
 
 // 启动和切换界面语言时，按需加载 public/font 中对应的本地字体。
 const LOCAL_LANGUAGE_FONTS = { cn: "FZLanTingYuanS-B-GB.otf", en: "NotoSansTC-Bold.otf", kr: "NotoSansTC-Bold.otf", jp: "ShinMGoUpr-DeBold.otf", tw: "NotoSansTC-Bold.otf", th: "NotoSansTC-Bold.otf" };
+const LOADING_AVATAR_URLS = [
+  "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/avatar1.c18ce793.png",
+  "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/avatar2.916294c1.png",
+  "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/avatar3.5e643647.png",
+  "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/avatar4.be61bf91.png",
+];
+const LOADING_BACKGROUND_URLS = [
+  "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/loading_bg_pc.ba246778.png",
+  "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/loading_bg_sp.07a2330c.png",
+];
+const STARTUP_TITLE_FONT_URL = "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/TVPS-Vain-Capital-2.cca90a05.ttf";
 let languageFontRequestId = 0;
 function clearLocalStoryFont() {
   if (typeof document === "undefined") return;
@@ -87,20 +99,19 @@ export function App({ active = true } = {}) {
   const loadAndPlayEpisode = async (story, episode, groupIndex = 0) => {
     const groupIds = Array.isArray(episode?.GroupIds) && episode.GroupIds.length ? episode.GroupIds : [episode?.GroupId];
     const groupId = Number(groupIds[groupIndex]);
-    const url = Number.isInteger(groupId) && groupId !== 0 ? getResourcesUrl("scenarioScript", `${groupId}.json`) : "";
     const requestId = ++storyLoadRequestRef.current;
     setStoryLoading(true);
     setStoryLoadError("");
     setFailedStorySelection({ story, episode, groupIndex });
     setLoadedStoryData(null);
-    if (!url || !Number.isInteger(groupId)) {
+    if (!Number.isInteger(groupId) || groupId === 0) {
       setStoryLoadError((TEXT[language] || TEXT.cn).storyLoadMissingGroupId);
       setStoryLoading(false);
       if (pendingPlayerSegmentTransitionRef.current) window.dispatchEvent(new CustomEvent("ba-story-player-segment-ready"));
       return;
     }
     try {
-      const data = await fetchCachedJsonWithRetry(url, `${groupId}.json`);
+      const data = getDataDBJson(`ScenarioScript/${groupId}.json`);
       if (!data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(data.content) || data.content.length === 0) throw new Error("INVALID_STORY_DATA");
       if (requestId !== storyLoadRequestRef.current) return;
       setLoadedStoryData(data);
@@ -121,14 +132,26 @@ export function App({ active = true } = {}) {
   };
   const [resourcesReady, setResourcesReady] = useState(false);
   const [mainResourcesLoaded, setMainResourcesLoaded] = useState(false);
+  const [loadingVisualsReady, setLoadingVisualsReady] = useState(false);
   const [fontReady, setFontReady] = useState(false);
   const [playerResourcesLoading, setPlayerResourcesLoading] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingComplete, setLoadingComplete] = useState(false);
+  const [dataDBReady, setDataDBReady] = useState(false);
+  const [dataDBError, setDataDBError] = useState("");
+  const [dataDBRetryKey, setDataDBRetryKey] = useState(0);
+  const [dataDBLoadingText, setDataDBLoadingText] = useState("Loading fonts...");
   const [loadingAvatarIndex, setLoadingAvatarIndex] = useState(0);
   const loadingAvatarRef = useRef(null);
-  const loadingProgressRef = useRef(0);
-  const resourcesReadyRef = useRef(false);
+  const startupFontsReadyRef = useRef(false);
+  const loadingProgressPartsRef = useRef({ database: 0, audio: 0, critical: 0, font: 0 });
+  const dataDBLoadedDisplayRef = useRef(0);
+  const publishLoadingProgress = () => {
+    const parts = loadingProgressPartsRef.current;
+    const startupAssets = parts.critical * 0.70 + parts.audio * 0.30;
+    const overall = parts.font * 0.08 + startupAssets * 0.22 + parts.database * 0.70;
+    setLoadingProgress(Math.min(99, Math.max(0, Math.floor(overall))));
+  };
   const bgImage = "./assets/Growth_Bg.png";
   const [sceneEntering, setSceneEntering] = useState(false);
   const [sceneEntryKey, setSceneEntryKey] = useState(0);
@@ -366,7 +389,7 @@ export function App({ active = true } = {}) {
 
   // 使用 useLayoutEffect 在首帧绘制前启动 GSAP，避免加载角色先静止显示一帧再跳动。
   useLayoutEffect(() => {
-    if ((loadingComplete && resourcesReady) || !loadingAvatarRef.current) return;
+    if (!loadingVisualsReady || (loadingComplete && resourcesReady) || !loadingAvatarRef.current) return;
     let skipRepeat = false;
     const tween = gsap.from(loadingAvatarRef.current, {
       y: -30,
@@ -388,62 +411,170 @@ export function App({ active = true } = {}) {
       },
     });
     return () => tween.kill();
-  }, [loadingComplete, resourcesReady]);
+  }, [loadingVisualsReady, loadingComplete, resourcesReady]);
 
-  // 进度直接使用 loadResources 的真实资源完成比例，不再用定时器模拟增长。
-  useEffect(() => {
-    if (loadingComplete) return;
-    loadingProgressRef.current = loadingProgress;
-  }, [loadingProgress, loadingComplete]);
-
-  // 首次显示应用前，先按缓存语言加载字体；切换语言时仍动态替换字体。
+  // 启动阶段严格分三步：字体 -> 加载动画图片/背景与音频 -> Data DB。
+  // 语言切换时仍动态替换语言字体，但启动标题字体仅在首次阶段加载一次。
   useEffect(() => {
     let alive = true;
-    setFontReady(false);
-    void loadLocalLanguageFont(language).finally(() => { if (alive) setFontReady(true); });
+    const isStartupFontPhase = !startupFontsReadyRef.current;
+    if (isStartupFontPhase) {
+      setFontReady(false);
+      setDataDBLoadingText("Loading fonts...");
+      loadingProgressPartsRef.current.font = 0;
+      publishLoadingProgress();
+    }
+    const fontTasks = [loadLocalLanguageFont(language)];
+    if (isStartupFontPhase) fontTasks.push(loadCachedFontFace("TVPS-Vain-Capital-2", STARTUP_TITLE_FONT_URL).then(loaded => { if (!loaded) console.warn("[启动字体加载失败] TVPS-Vain-Capital-2"); }));
+    void Promise.all(fontTasks).then(async () => {
+      if (typeof document !== "undefined" && document.fonts?.ready) await document.fonts.ready.catch(() => {});
+      if (!alive || !isStartupFontPhase || startupFontsReadyRef.current) return;
+      startupFontsReadyRef.current = true;
+      loadingProgressPartsRef.current.font = 100;
+      publishLoadingProgress();
+      setFontReady(true);
+    });
     return () => { alive = false; };
   }, [language]);
 
+  // 第二阶段：先预加载启动画面所有可见图形（四张跳动头像、PC/移动背景、Arona LoadingNow 精灵、关键 UI 图标），并加载大厅音频。
+  // CSS 背景和头像 src 在图片预加载完成前保持禁用，避免浏览器提前发起请求。
   useEffect(() => {
-    if (mainResourcesLoaded && fontReady) setResourcesReady(true);
-  }, [mainResourcesLoaded, fontReady]);
-
-  // 资源（图片、音频）预加载；初始语言字体也必须完成后，才离开首次加载页面。
-  useEffect(() => {
+    if (!fontReady || mainResourcesLoaded) return;
     let alive = true;
-    setLoadingProgress(0);
-    setLoadingComplete(false);
-    // 首次加载阶段预加载并解码横屏图标及剧情播放器按钮；页面/弹窗开始显示前确保贴图已可绘制。
+    setLoadingVisualsReady(false);
+    setMainResourcesLoaded(false);
+    setDataDBLoadingText("Loading Arona animation and background...");
+    loadingProgressPartsRef.current.audio = 0;
+    loadingProgressPartsRef.current.critical = 0;
+    publishLoadingProgress();
     const assetBase = import.meta.env.BASE_URL;
-    const criticalUiImages = ["Common_Icon_ZoomChar.png", "Common_Btn_Blue.png", "Common_Btn_Gray.png"].map(name => `${assetBase}assets/${name}`);
-    const criticalUiImagesReady = Promise.all(criticalUiImages.map(async url => {
+    const startupImages = [
+      ...LOADING_AVATAR_URLS,
+      ...LOADING_BACKGROUND_URLS,
+      ...["Common_Icon_ZoomChar.png", "Common_Btn_Blue.png", "Common_Btn_Gray.png"].map(name => `${assetBase}assets/${name}`),
+    ];
+    let criticalDone = 0;
+    const criticalTotal = startupImages.length + 1;
+    const reportCritical = () => {
+      criticalDone++;
+      if (alive) {
+        loadingProgressPartsRef.current.critical = criticalDone / criticalTotal * 100;
+        publishLoadingProgress();
+      }
+    };
+    const startupImagesReady = Promise.all(startupImages.map(async url => {
       const loaded = await preloadImageResource(url, 7000);
-      if (!loaded) console.warn(`[UI 贴图预加载失败] ${url}`);
+      if (!loaded) console.warn(`[启动图片预加载失败] ${url}`);
+      reportCritical();
       return loaded;
     }));
-    loadResources((progress) => {
-      if (alive) {
-        loadingProgressRef.current = progress;
-        setLoadingProgress(progress);
-      }
-    }).then((loadedRes) => {
+    const aronaSpritesReady = preloadLoadingNowAssets().then(images => {
+      const loaded = Object.values(images || {}).every(image => image?.complete && image?.naturalWidth > 0);
+      if (!loaded) console.warn("[Arona LoadingNow] 部分动画精灵加载失败");
+      reportCritical();
+      return loaded;
+    }).catch(error => {
+      console.warn("[Arona LoadingNow] 动画精灵预加载异常：", error);
+      reportCritical();
+      return false;
+    });
+    const visualsReady = Promise.all([startupImagesReady, aronaSpritesReady]).then(() => {
+      if (alive) setLoadingVisualsReady(true);
+    });
+    const audioReady = loadResources(progress => {
       if (!alive) return;
-      const themeAudio = loadedRes?.audios?.find((item) => item.key === "theme12")?.audio;
-      const finalVolumeAudio = loadedRes?.audios?.find((item) => item.key === "theme142")?.audio;
-      const buttonTouchAudio = loadedRes?.audios?.find((item) => item.key === "buttonTouch")?.audio;
+      loadingProgressPartsRef.current.audio = progress;
+      publishLoadingProgress();
+    }).then(loadedRes => {
+      if (!alive) return;
+      const themeAudio = loadedRes?.audios?.find(item => item.key === "theme12")?.audio;
+      const finalVolumeAudio = loadedRes?.audios?.find(item => item.key === "theme142")?.audio;
+      const buttonTouchAudio = loadedRes?.audios?.find(item => item.key === "buttonTouch")?.audio;
       if (themeAudio) { themeAudio.loop(true); audioRef.current = themeAudio; }
       if (finalVolumeAudio) { finalVolumeAudio.loop(true); finalVolumeAudioRef.current = finalVolumeAudio; }
       if (buttonTouchAudio) buttonTouchAudioRef.current = buttonTouchAudio;
-    }).finally(async () => {
-      await criticalUiImagesReady;
+    });
+    Promise.all([visualsReady, audioReady]).then(() => {
       if (alive) {
-        setLoadingProgress(100);
-        setLoadingComplete(true);
+        loadingProgressPartsRef.current.critical = 100;
+        loadingProgressPartsRef.current.audio = 100;
+        publishLoadingProgress();
         setMainResourcesLoaded(true);
       }
+    }).catch(error => {
+      if (!alive) return;
+      console.warn("启动动画资源预加载出现异常：", error);
+      setLoadingVisualsReady(true);
+      setMainResourcesLoaded(true);
     });
     return () => { alive = false; };
-  }, []);
+  }, [fontReady, mainResourcesLoaded]);
+
+  // 最后阶段才请求 DB.hash / DB；字体和启动画面资源均就绪前不会触发任何数据库请求。
+  useEffect(() => {
+    if (!fontReady || !mainResourcesLoaded) return;
+    let alive = true;
+    setDataDBReady(false);
+    setDataDBError("");
+    setDataDBLoadingText("Checking local database...");
+    loadingProgressPartsRef.current.database = 0;
+    dataDBLoadedDisplayRef.current = 0;
+    publishLoadingProgress();
+    const formatBytes = value => {
+      const bytes = Number(value) || 0;
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    };
+    const stageLabels = {
+      "checking-cache": "Checking local database...",
+      "checking-version": "Checking database version...",
+      verifying: "Verifying database integrity...",
+      downloading: "Downloading database...",
+      decrypting: "Decrypting database...",
+      decompressing: "Decompressing database...",
+      indexing: "Preparing local database...",
+      caching: "Saving local database...",
+      ready: "Database ready",
+    };
+    initializeDataDB(progress => {
+      if (!alive) return;
+      loadingProgressPartsRef.current.database = progress.progress;
+      if (progress.stage === "downloading") {
+        const loaded = Number(progress.loaded) || 0;
+        const shouldUpdateText = loaded === 0 || loaded - dataDBLoadedDisplayRef.current >= 512 * 1024 || (progress.total && loaded >= progress.total);
+        if (shouldUpdateText) {
+          const transferred = formatBytes(loaded);
+          const total = progress.total ? ` / ${formatBytes(progress.total)}` : "";
+          setDataDBLoadingText(`Downloading database... ${transferred}${total}`);
+          dataDBLoadedDisplayRef.current = loaded;
+        }
+      } else setDataDBLoadingText(stageLabels[progress.stage] || "Preparing database...");
+      publishLoadingProgress();
+    }).then(status => {
+      if (!alive) return;
+      loadingProgressPartsRef.current.database = 100;
+      publishLoadingProgress();
+      setDataDBReady(true);
+      setDataDBLoadingText(status.stale ? "Using cached database (offline)..." : "Database ready");
+      console.info(`[Data DB] 已就绪：${status.fileCount} 个 JSON；SHA-256=${status.hash}${status.cached ? "（本地缓存）" : "（刚刚更新）"}${status.stale ? "；当前使用离线旧版本" : ""}`);
+    }).catch(error => {
+      if (!alive) return;
+      const detail = String(error?.message || error || "Unknown error");
+      setDataDBError(detail);
+      setDataDBLoadingText("Database loading failed");
+      console.error("剧情数据库启动失败：", error);
+    });
+    return () => { alive = false; };
+  }, [dataDBRetryKey, fontReady, mainResourcesLoaded]);
+
+  useEffect(() => {
+    if (!mainResourcesLoaded || !fontReady || !dataDBReady) return;
+    setLoadingProgress(100);
+    setLoadingComplete(true);
+    setResourcesReady(true);
+  }, [mainResourcesLoaded, fontReady, dataDBReady]);
 
   // 页面标题只标识站点；菜单音频统一由 Web Audio 播放，避免原生媒体元素把页面标题用作系统播放器标题。
   useEffect(() => {
@@ -746,24 +877,20 @@ export function App({ active = true } = {}) {
   };
 
   if (!resourcesReady || !loadingComplete) {
-    const avatarUrls = [
-      "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/avatar1.c18ce793.png",
-      "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/avatar2.916294c1.png",
-      "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/avatar3.5e643647.png",
-      "https://webcnstatic.yostar.net/ba_cn_web/prod/web/assets/avatar4.be61bf91.png",
-    ];
     return (
-      <main className="loading_wrapper" aria-live="polite" aria-busy="true">
-        <div className="avatar_img" ref={loadingAvatarRef} aria-hidden="true">
-          <img src={avatarUrls[loadingAvatarIndex]} alt="" />
+      <main className={`loading_wrapper ${loadingVisualsReady ? "loading-assets-ready" : ""}`} aria-live="polite" aria-busy="true">
+        {loadingVisualsReady && <div className="avatar_img" ref={loadingAvatarRef} aria-hidden="true">
+          <img src={LOADING_AVATAR_URLS[loadingAvatarIndex]} alt="" />
           <div className="hide">
-            {avatarUrls.map((src, index) => <img key={index} src={src} alt="" />)}
+            {LOADING_AVATAR_URLS.map((src, index) => <img key={index} src={src} alt="" />)}
           </div>
-        </div>
+        </div>}
         <div className="progress_wrapper">
           <h1 className="title connecting-independent-font"> connecting... </h1>
+          <div className="loading_status" aria-live="polite">{dataDBLoadingText}</div>
           <div className="percent">{Math.floor(loadingProgress > 100 ? 100 : loadingProgress)}%</div>
           <div className="loading_progress_track" role="progressbar" aria-label="Loading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(loadingProgress)}><div className="loading_progress_fill" style={{ width: `${Math.min(100, Math.max(0, loadingProgress))}%` }} /></div>
+          {dataDBError && <div className="loading_error" role="alert"><span>{dataDBError}</span><button type="button" onClick={() => setDataDBRetryKey(value => value + 1)}>Retry database</button></div>}
         </div>
       </main>
     );

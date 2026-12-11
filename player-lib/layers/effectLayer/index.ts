@@ -10,6 +10,38 @@ import { ZmcArgs } from "@/types/common";
 import { playBGEffect, removeBGEffect } from "./bgEffectHandlers";
 import { emitterContainer } from "./emitterUtils";
 
+let transitionInputElement: HTMLElement | null = null;
+let transitionInputOriginalPointerEvents = "";
+let transitionInSkipHandler: (() => void) | null = null;
+function lockTransitionInput(): void {
+  const playerMain = document.querySelector("#player__main") as HTMLElement | null;
+  if (!playerMain) return;
+  if (transitionInputElement !== playerMain) {
+    transitionInputElement = playerMain;
+    transitionInputOriginalPointerEvents = playerMain.style.pointerEvents;
+  }
+  playerMain.style.pointerEvents = "none";
+}
+function unlockTransitionInput(): void {
+  if (!transitionInputElement) return;
+  transitionInputElement.style.pointerEvents = transitionInputOriginalPointerEvents;
+  transitionInputElement = null;
+  transitionInputOriginalPointerEvents = "";
+}
+function clearTransitionInSkipHandler(): void {
+  if (!transitionInSkipHandler) return;
+  eventBus.off("skipping", transitionInSkipHandler);
+  transitionInSkipHandler = null;
+}
+function resetTransitionInput(): void {
+  clearTransitionInSkipHandler();
+  if (transitionInputElement) {
+    gsap.killTweensOf(transitionInputElement);
+    gsap.set(transitionInputElement, { alpha: 1 });
+  }
+  unlockTransitionInput();
+}
+
 /**
  * 初始化特效层, 订阅player的剧情信息.
  */
@@ -17,50 +49,66 @@ export function effectInit() {
   const playerStore = usePlayerStore();
   playerStore.app.stage.addChild(emitterContainer);
   eventBus.on("transitionIn", async transition => {
+    // 整个 transitionIn -> 黑屏等待 -> transitionOut 期间锁住播放器交互层，防止点击底层对话触发 next。
+    lockTransitionInput();
     let duration =
       transition.TransitionInDuration !== 1
         ? transition.TransitionInDuration
         : 1000;
     duration = storyHandler.isSkip ? 50 : duration;
-    switch (transition.TransitionIn) {
-      case "fade":
-        await playTransition("black", duration, "in");
-        break;
-      case "fade_white":
-        await playTransition("white", duration, "in");
-        break;
-      default: {
-        const swipe =
-          SwipeTransitionDirectionMap[transition.TransitionInResource || ""];
-        if (typeof swipe === "number") {
-          await playHorSwipeTransition(duration, swipe, "in");
+    try {
+      switch (transition.TransitionIn) {
+        case "fade":
+          await playTransition("black", duration, "in");
+          break;
+        case "fade_white":
+          await playTransition("white", duration, "in");
+          break;
+        default: {
+          const swipe =
+            SwipeTransitionDirectionMap[transition.TransitionInResource || ""];
+          if (typeof swipe === "number") {
+            await playHorSwipeTransition(duration, swipe, "in");
+          }
         }
       }
+      eventBus.emit("transitionInDone");
+    } catch (error) {
+      unlockTransitionInput();
+      eventBus.emit("transitionInDone");
+      console.error("剧情 transitionIn 失败：", error);
     }
-    eventBus.emit("transitionInDone");
   });
   eventBus.on("transitionOut", async transition => {
+    lockTransitionInput();
     let duration =
       transition.TransitionOutDuration !== 1
         ? transition.TransitionOutDuration
         : 1000;
     duration = storyHandler.isSkip ? 50 : duration;
-    switch (transition.TransitionOut) {
-      case "fade":
-        await playTransition("black", duration, "out");
-        break;
-      case "fade_white":
-        await playTransition("white", duration, "out");
-        break;
-      default: {
-        const swipe =
-          SwipeTransitionDirectionMap[transition.TransitionInResource || ""];
-        if (typeof swipe === "number") {
-          await playHorSwipeTransition(duration, swipe, "out");
+    try {
+      switch (transition.TransitionOut) {
+        case "fade":
+          await playTransition("black", duration, "out");
+          break;
+        case "fade_white":
+          await playTransition("white", duration, "out");
+          break;
+        default: {
+          const swipe =
+            SwipeTransitionDirectionMap[transition.TransitionInResource || ""];
+          if (typeof swipe === "number") {
+            await playHorSwipeTransition(duration, swipe, "out");
+          }
         }
       }
+    } catch (error) {
+      console.error("剧情 transitionOut 失败：", error);
+    } finally {
+      clearTransitionInSkipHandler();
+      unlockTransitionInput();
+      eventBus.emit("transitionOutDone");
     }
-    eventBus.emit("transitionOutDone");
   });
   eventBus.on("playEffect", async effects => {
     const promiseArray: Array<Promise<any>> = [];
@@ -98,6 +146,9 @@ export function effectInit() {
     eventBus.emit("effectDone");
   });
   eventBus.on("removeEffect", removeEffect);
+  // 重播或停止时，防止旧剧情在 transitionIn 与 transitionOut 之间退出而遗留输入锁。
+  eventBus.on("replayStory", resetTransitionInput);
+  eventBus.on("stop", resetTransitionInput);
 }
 
 export async function removeEffect() {
@@ -117,33 +168,43 @@ async function playTransition(
   durationMs: number,
   mode: "in" | "out"
 ): Promise<void> {
-  const background = document.querySelector(
-    "#player__background"
-  ) as HTMLDivElement;
+  const background = document.querySelector("#player__background") as HTMLDivElement | null;
+  const playerMain = document.querySelector("#player__main") as HTMLElement | null;
+  if (!playerMain || !background) return;
   background.style.backgroundColor = color;
-  const playerMain = document.querySelector("#player__main");
-  function killTransitionIn() {
-    // 避免在transitionIn 动画时快进导致一直黑屏或白屏
-    gsap.killTweensOf("#player__main");
-    gsap.to("#player__main", { alpha: 1 });
-    eventBus.off("skipping", killTransitionIn);
-  }
-  eventBus.on("skipping", killTransitionIn);
-  switch (mode) {
-    case "in":
+  lockTransitionInput();
+  if (mode === "in") {
+    clearTransitionInSkipHandler();
+    const killTransitionIn = () => {
+      // 快进打断淡入黑屏时，恢复画面与输入；正常情况下保持锁定直到 transitionOut 完成。
+      gsap.killTweensOf(playerMain);
+      gsap.to(playerMain, { alpha: 1, onComplete: unlockTransitionInput });
+      clearTransitionInSkipHandler();
+    };
+    transitionInSkipHandler = killTransitionIn;
+    eventBus.on("skipping", killTransitionIn);
+    try {
       await gsap.fromTo(
         playerMain,
         { alpha: 1 },
         { alpha: 0, duration: durationMs / 1000 }
       );
-      break;
-    case "out":
-      await gsap.fromTo(
-        playerMain,
-        { alpha: 0 },
-        { alpha: 1, duration: durationMs / 1000 }
-      );
-      break;
+    } catch (error) {
+      clearTransitionInSkipHandler();
+      unlockTransitionInput();
+      throw error;
+    }
+    return;
+  }
+  clearTransitionInSkipHandler();
+  try {
+    await gsap.fromTo(
+      playerMain,
+      { alpha: 0 },
+      { alpha: 1, duration: durationMs / 1000 }
+    );
+  } finally {
+    unlockTransitionInput();
   }
 }
 

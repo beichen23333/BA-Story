@@ -23,7 +23,7 @@ const LOOP_SECONDS = 8;
 let spriteImages = null;
 let spriteImagesPromise = null;
 
-/** 仅在 LoadingNow 组件实际挂载时加载动画贴图，不参与目标页面的过渡资源预加载。 */
+/** 可在启动阶段提前预加载动画贴图；组件挂载时复用同一份图片与 Promise。 */
 export function preloadLoadingNowAssets() {
   if (spriteImagesPromise) return spriteImagesPromise;
   spriteImages = {};

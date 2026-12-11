@@ -9,13 +9,24 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "esModuleInterop": true,
-    "lib": ["ESNext", "DOM"],
+    "lib": [
+      "ESNext",
+      "DOM"
+    ],
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["player-lib/*"],
-      "@assets/*": ["lobby/player-scss/*"]
+      "@/*": [
+        "player-lib/*"
+      ],
+      "@assets/*": [
+        "lobby/player-scss/*"
+      ]
     }
   },
-  "include": ["lobby/**/*", "player-lib/**/*"]
+  "include": [
+    "lobby/**/*",
+    "player-lib/**/*",
+    "vite-env.d.ts"
+  ]
 }
